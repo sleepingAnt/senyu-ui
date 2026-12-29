@@ -189,40 +189,6 @@ sup {
   font-size: 14px;
   min-height: 44px;
 }
-#motion .nu-icon {
-  width: 21px;
-  height: 21px;
-}
-#motion i {
-  display: block;
-  background: #999b89;
-  border-radius: 24px;
-  width: 34px;
-  height: 20px;
-  padding: 3px;
-  transition: background 0.2s;
-}
-#motion i::before {
-  content: "";
-  display: block;
-  width: 14px;
-  height: 14px;
-  background: #fffef5;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px #2e3b1740;
-  transition: transform 0.32s var(--spring);
-}
-#motion[aria-checked="true"] i {
-  background: #5e8149;
-}
-#motion[aria-checked="true"] i::before {
-  transform: translateX(14px);
-}
-.divider {
-  height: 20px;
-  width: 1px;
-  background: var(--edge);
-}
 #theme {
   width: 40px;
   height: 40px;
@@ -325,8 +291,7 @@ h1 {
   gap: 6px;
   position: relative;
 }
-.filters button,
-.primary {
+.filters button {
   gap: 8px;
   flex: none;
   height: 42px;
@@ -344,48 +309,21 @@ h1 {
   background: var(--tint);
   color: var(--fern);
 }
-.filters button:active,
-.primary:active {
+.filters button:active {
   transform: scale(0.95);
 }
-.filters button[aria-pressed="true"],
-.primary {
+.filters button[aria-checked="true"] {
   background: var(--fern);
   color: var(--surface);
   box-shadow: 0 3px 6px var(--depth);
 }
 .finder {
-  width: 236px;
-  height: 42px;
-  border: 1px solid var(--edge);
-  background: var(--surface);
-  box-shadow: inset 0 1px 3px #9882510a;
-  border-radius: 26px;
-  padding: 0 15px;
-  gap: 10px;
-  color: var(--muted);
-  transition: box-shadow 0.2s;
-}
-.finder:focus-within {
-  box-shadow: 0 0 0 3px var(--tint);
-  border-color: var(--moss);
-}
-.finder input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  background: none;
-  padding: 0;
-  font-size: 14px;
-  outline: 0;
-  color: var(--ink);
+  position: relative;
+  width: 262px;
+  flex: none;
 }
 .finder input::-webkit-search-cancel-button {
   display: none;
-}
-.finder input::placeholder {
-  color: var(--muted);
-  opacity: 0.8;
 }
 kbd {
   border-radius: 5px;
@@ -551,98 +489,12 @@ footer svg {
 #hero-caption {
   margin-top: 8px;
 }
-.climate,
-#seasons,
-.habitat button {
+.climate {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.climate {
   gap: 12px;
-  margin-top: 20px;
-}
-#seasons,
-.habitat > button,
-#places {
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--edge), var(--bark) 14%);
-  border-radius: 24px;
-  box-shadow:
-    0 3px 7px var(--depth),
-    inset 0 1px 1px var(--glow);
-}
-#seasons {
-  padding: 3px;
-  gap: 2px;
-}
-.habitat {
-  position: relative;
-}
-.habitat button,
-#seasons button {
-  font-size: 14px;
-  font-weight: 500;
-  gap: 7px;
-  transition: background 0.23s;
-  white-space: nowrap;
-}
-.habitat > button {
-  height: 44px;
-  padding: 0 14px;
-}
-.habitat > button:hover,
-#seasons button:hover,
-#places button:hover {
-  background: var(--tint);
-}
-.habitat .bio,
-#seasons .bio {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 1px var(--depth));
-  transition: transform 0.4s var(--spring);
-}
-.habitat .nu-icon {
-  width: 15px;
-  margin-left: 5px;
-  transition: transform 0.3s;
-}
-.habitat [aria-expanded="true"] .nu-icon {
-  transform: rotate(180deg);
-}
-#places {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  padding: 5px;
-  background: var(--surface);
-  z-index: 8;
-  border-radius: 15px;
-}
-#places button {
-  justify-content: flex-start;
-  padding: 0 12px;
-  height: 42px;
-  width: 100%;
-  border-radius: 10px;
-}
-#places [aria-pressed="false"] .nu-icon {
-  opacity: 0;
-}
-#seasons button {
-  border-radius: 20px;
-  height: 36px;
-  padding: 0 13px;
-  gap: 5px;
-}
-#seasons button[aria-pressed="true"] {
-  background: var(--fern);
-  color: var(--surface);
-}
-#seasons button:hover .bio {
-  transform: rotate(22deg) scale(1.16);
+  margin-top: 16px;
 }
 .falling {
   position: absolute;
@@ -818,12 +670,7 @@ code {
 .guide-examples .nu-label:empty {
   display: none;
 }
-#motion[aria-checked="true"] i {
-  background: var(--moss);
-}
-[data-theme="night"] #motion[aria-checked="true"] i::before {
-  background: var(--surface);
-}
+
 [data-season="autumn"] .motes i {
   background: #ffb234;
 }
@@ -939,9 +786,7 @@ code {
   .climate {
     margin-top: 14px;
   }
-  #seasons button {
-    padding-inline: 10px;
-  }
+
   .eyebrow {
     font-size: 12px;
   }
@@ -1102,12 +947,7 @@ code {
     margin-top: 55px;
     gap: 8px;
   }
-  #seasons {
-    gap: 0;
-  }
-  #seasons button {
-    padding-inline: 9px;
-  }
+
   .cards {
     grid-template-columns: 1fr;
     gap: 15px;
@@ -1217,32 +1057,7 @@ code {
     margin-top: 63px;
     gap: 6px;
   }
-  #places button {
-    min-height: 44px;
-  }
-  .habitat > button {
-    padding-inline: 9px;
-    gap: 4px;
-  }
-  .habitat > button .nu-icon {
-    margin-left: 1px;
-  }
-  .habitat button,
-  #seasons button {
-    font-size: 13px;
-  }
-  #seasons button {
-    padding-inline: 6px;
-    gap: 3px;
-  }
-  #seasons .bio,
-  .habitat .bio {
-    width: 19px;
-    height: 20px;
-  }
-  #seasons button[aria-pressed="true"] {
-    padding-inline: 9px;
-  }
+
   .toolbar {
     margin-top: 5px;
   }
@@ -1286,16 +1101,11 @@ code {
     margin-inline: -12px;
     padding-inline: 12px;
   }
-  .habitat > button .bio {
-    display: none;
-  }
+
   .climate {
     gap: 5px;
   }
-  .habitat > button,
-  #seasons button {
-    padding-inline: 5px;
-  }
+
   .sheet {
     padding: 13px;
   }
@@ -1465,38 +1275,10 @@ code {
   width: 72px;
   display: inline-block;
 }
-#places {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  max-height: 46dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  width: max-content;
-  box-shadow: 0 12px 30px #27311b26;
-}
-#places .nu-icon {
-  margin-left: auto;
-}
-#places button {
-  gap: 9px;
-}
 @media (max-width: 600px) {
-  #places {
-    max-width: calc(100vw - 20px);
-    left: -3px;
-  }
-  #places button {
-    padding: 0 5px;
-    gap: 3px;
-  }
   .landscape i {
     top: 42%;
     left: 15%;
-  }
-}
-@media (max-width: 370px) {
-  #places {
-    grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1540,14 +1322,7 @@ code {
   justify-content: center;
   margin-bottom: 16px;
 }
-#progress-states select {
-  font: inherit;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--edge);
-  padding: 8px 11px;
-}
+
 [data-theme="night"] .landscape {
   filter: saturate(0.87);
 }
@@ -1588,35 +1363,6 @@ code {
   }
 }
 
-/* Keep the language names in their native scripts. */
-.language {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--fern);
-  min-height: 40px;
-  padding-inline: 4px;
-  border-radius: 8px;
-  font: 600 13px var(--sans);
-}
-.language::after {
-  content: attr(data-lang);
-}
-.language:hover {
-  background: var(--tint);
-}
-.language:focus-within {
-  outline: 2px solid var(--fern);
-}
-.language select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
 html:not(:lang(zh)) :is(nav a, h1, h2, #hero-caption) {
   letter-spacing: normal;
 }
@@ -1645,9 +1391,6 @@ html:not(:lang(zh)) .filters button {
   .tools {
     gap: 8px;
   }
-  html:not(:lang(zh)) #motion span:nth-child(2) {
-    display: none;
-  }
 }
 @media (min-width: 691px) and (max-width: 960px) {
   .mast-inner nav {
@@ -1656,20 +1399,13 @@ html:not(:lang(zh)) .filters button {
     gap: 10px;
     font-size: 14px;
   }
-  .mast-inner #motion span:nth-child(2),
-  .divider {
-    display: none;
-  }
+
   .logo {
     font-size: 19px;
     gap: 3px;
   }
   .tools {
     gap: 5px;
-  }
-  html:not(:lang(zh)) #seasons button {
-    padding-inline: 7px;
-    gap: 3px;
   }
 }
 @media (max-width: 690px) {
@@ -1694,20 +1430,7 @@ html:not(:lang(zh)) .filters button {
     gap: 6px;
     margin-top: 52px;
   }
-  html:not(:lang(zh)) #places {
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100vw - 20px);
-  }
-  html:not(:lang(zh)) #places button {
-    white-space: normal;
-    text-align: left;
-    line-height: 1.15;
-  }
-  html:not(:lang(zh)) #seasons button {
-    padding-inline: 6px;
-    font-size: 13px;
-  }
+
   html:not(:lang(zh)) h1 {
     font-size: clamp(22px, 6vw, 31px);
   }
@@ -1717,27 +1440,421 @@ html:not(:lang(zh)) .filters button {
   }
 }
 @media (max-width: 475px) {
-  html:not(:lang(zh)) #places {
-    grid-template-columns: 1fr;
-  }
-  html:not(:lang(zh)) #seasons .bio {
-    display: none;
-  }
-  html:not(:lang(zh)) #seasons button {
-    padding-inline: clamp(5px, 2vw, 10px);
-    font-size: clamp(12px, 3vw, 14px);
-  }
   .tools {
     gap: 4px;
-  }
-  .tools .divider,
-  #motion span:nth-child(2) {
-    display: none;
   }
 }
 
 @media (max-width: 690px) {
   .cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The gallery uses the same focusable controls as its examples. */
+.mast {
+  z-index: 4;
+}
+.mast-inner nav a {
+  gap: 6px;
+}
+.mast-inner nav .nu-art {
+  width: 26px;
+  transition: transform 0.4s var(--spring);
+}
+.mast-inner nav :is(a:hover, a[aria-current="page"]) .nu-art {
+  transform: rotate(-11deg) scale(1.11);
+}
+#language {
+  width: 118px;
+  font-size: 13px;
+}
+#language .nu-sprig {
+  scale: 0.58;
+}
+#language .nu-field,
+#language .nu-trigger {
+  min-height: 42px;
+}
+#language .nu-trigger {
+  padding: 0 13px 0 43px;
+  gap: 2px;
+  font-weight: 600;
+}
+#language .nu-trigger > span {
+  font-size: 0;
+}
+#language .nu-trigger::before {
+  content: var(--locale-id);
+  font: 600 13px var(--sans);
+}
+#language .nu-trigger .nu-icon {
+  width: 14px;
+}
+#motion {
+  width: 64px;
+  height: 44px;
+}
+#motion .nu-choice {
+  transform: scale(0.67);
+  gap: 0;
+}
+#motion .nu-label {
+  display: none;
+}
+#motion:has(input:focus-visible) {
+  outline: 2px solid var(--moss);
+  border-radius: 20px;
+}
+#motion[disabled] {
+  opacity: 0.56;
+}
+#seasons {
+  width: auto;
+}
+#seasons output {
+  display: none;
+}
+#seasons .nu-nav {
+  max-width: none;
+  gap: 2px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 3px 7px var(--depth);
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+}
+#seasons .nu-nav button {
+  flex: 0 0 auto;
+  flex-direction: row;
+  white-space: nowrap;
+  line-height: 1;
+  gap: 6px;
+  font-size: 14px;
+  min-height: 37px;
+  padding: 5px 12px;
+  border-radius: 22px;
+}
+#seasons [aria-pressed="true"] {
+  background: var(--fern);
+  color: var(--surface);
+}
+#habitat {
+  width: clamp(174px, 18vw, 232px);
+  font-size: 14px;
+}
+#habitat .nu-field,
+#habitat .nu-trigger,
+#lookup .nu-field,
+#lookup input {
+  min-height: 52px;
+}
+#habitat .nu-trigger {
+  padding: 0 14px 0 50px;
+}
+#habitat .nu-sprig,
+#lookup .nu-sprig {
+  scale: 0.8;
+}
+#habitat .nu-body {
+  max-height: min(42dvh, 350px);
+}
+#lookup {
+  width: 100%;
+  font-size: 14px;
+}
+#lookup input {
+  padding-left: 43px;
+  padding-right: 42px;
+}
+#lookup .nu-field > .nu-icon {
+  display: none;
+}
+#lookup .nu-body {
+  max-height: min(260px, 40dvh);
+}
+.finder .clear,
+.finder kbd {
+  position: absolute;
+  right: 15px;
+  color: var(--fern);
+}
+.finder kbd {
+  pointer-events: none;
+}
+.finder .clear {
+  right: 9px;
+}
+.filters.nu {
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+  gap: 3px;
+  max-width: none;
+}
+.filters.nu button {
+  padding: 5px 11px;
+  gap: 6px;
+  min-height: 40px;
+  height: 40px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.filters .nu-art {
+  flex: none;
+  width: 24px;
+}
+.filters.nu button:focus-visible {
+  outline-offset: -3px;
+}
+.favorite {
+  position: relative;
+}
+.favorite .nu-art {
+  width: 30px;
+  position: absolute;
+  opacity: 0.42;
+  transition: transform 0.42s var(--spring);
+}
+.favorite .nu-icon {
+  position: relative;
+  width: 15px;
+  color: var(--ink);
+}
+.favorite:is([aria-pressed="true"], :hover) .nu-art {
+  transform: rotate(-18deg) scale(1.12);
+  opacity: 0.88;
+}
+.favorite:is([aria-pressed="true"], :hover) .nu-icon {
+  color: #91381c;
+}
+#copy {
+  width: 140px;
+}
+#copy .nu-leaf > span:not(.nu-art),
+#again .nu-leaf > span:not(.nu-art) {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+#again {
+  width: 182px;
+}
+#progress-states {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#progress-states n-select {
+  width: min(100%, 210px);
+}
+#up {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#up .nu-art {
+  position: absolute;
+  width: 72px;
+  transform: rotate(-58deg);
+  filter: drop-shadow(0 2px 3px var(--depth));
+}
+#up .nu-icon {
+  position: relative;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px #233b15);
+  stroke-width: 3;
+}
+.intro-links {
+  flex-wrap: wrap;
+}
+.intro-links .download {
+  width: 182px;
+  position: relative;
+  justify-content: center;
+}
+.download span:last-child {
+  position: absolute;
+  font-size: 14px;
+  text-shadow: 0 1px 5px #392301;
+  color: white;
+  font-weight: 600;
+}
+footer a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1150px) {
+  .mast-inner nav {
+    position: static;
+    transform: none;
+    gap: 14px;
+  }
+  .filters.nu button {
+    padding: 4px 7px;
+  }
+  .filters .nu-art {
+    width: 19px;
+  }
+}
+@media (max-width: 900px) {
+  .mast-inner nav .nu-art {
+    width: 20px;
+  }
+  #seasons .nu-nav button {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+}
+@media (min-width: 691px) and (max-width: 840px) {
+  .mast-inner nav .nu-art {
+    display: none;
+  }
+  .mast-inner nav {
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 840px) {
+  #language {
+    width: 80px;
+  }
+  #language .nu-trigger {
+    padding: 0 9px 0 16px;
+  }
+  #language .nu-sprig {
+    display: none;
+  }
+  #lookup input {
+    font-size: 16px;
+  }
+  .filters.nu {
+    scrollbar-width: none;
+  }
+}
+@media (max-width: 690px) {
+  .mast-inner nav {
+    position: relative;
+    gap: 3px;
+  }
+  .climate {
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 45px;
+  }
+  .hero {
+    min-height: 272px;
+  }
+  #habitat {
+    width: 224px;
+  }
+  #habitat .nu-field,
+  #habitat .nu-trigger {
+    min-height: 47px;
+  }
+  #seasons .nu-nav button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .filters.nu {
+    width: 100%;
+    margin-inline: 0;
+    padding: 4px;
+  }
+  .filters.nu button {
+    padding-inline: 10px;
+  }
+  .mast-inner .tools {
+    gap: 7px;
+  }
+  #motion {
+    width: 55px;
+  }
+  #motion .nu-choice {
+    transform: scale(0.58);
+  }
+}
+@media (max-width: 510px) {
+  #seasons .nu-nav button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    min-width: 59px;
+    padding-inline: 7px;
+  }
+  #seasons .nu-nav {
+    border-radius: 24px;
+  }
+  #seasons .nu-nav button .nu-art {
+    height: 21px;
+  }
+  .hero {
+    min-height: 291px;
+  }
+  .mast-inner nav .nu-art {
+    width: 18px;
+  }
+  .mast-inner nav a {
+    gap: 3px;
+  }
+  #theme {
+    width: 32px;
+    margin: 0;
+  }
+}
+@media (max-width: 390px) {
+  .mast-inner nav .nu-art {
+    display: none;
+  }
+  .mast-inner .logo {
+    font-size: 17px;
+  }
+  .mast-inner .logo span:last-child {
+    font-size: 17px;
+  }
+  .mast-inner .tools {
+    gap: 2px;
+  }
+  #language {
+    width: 66px;
+  }
+  #language .nu-trigger {
+    padding-inline: 10px;
+  }
+  #seasons .nu-nav button {
+    min-width: 54px;
+    padding-inline: 5px;
+    font-size: 11.5px;
+  }
+  footer .spray {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .filters.nu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 22px 10px;
+    gap: 2px;
+  }
+  .filters.nu button {
+    padding: 3px;
+    gap: 4px;
+    font-size: 13px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .filters.nu .nu-art {
+    width: 19px;
+  }
+}
+@media (max-width: 370px) {
+  .filters.nu button {
+    font-size: 12px;
+  }
+  .filters.nu .nu-art {
+    width: 15px;
   }
 }

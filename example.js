@@ -295,11 +295,9 @@
   }
   function installLanguage() {
     const select = document.querySelector("#language");
-    for (const [id, name] of Object.entries(api.languages)) {
-      const option = new Option(name, id);
-      option.lang = id;
-      select.add(option);
-    }
+    const names = Object.values(api.languages);
+    const ids = Object.keys(api.languages);
+    select.setAttribute("options", names.join(","));
     let saved;
     try {
       saved = localStorage.getItem("senyu-locale");
@@ -309,15 +307,20 @@
     const preferred = api.resolveLocale(query || saved || navigator.language);
     api.setLocale(preferred);
     const update2 = () => {
-      select.value = language();
+      select.setAttribute("label", tr("\u8BED\u8A00"));
+      select.value = api.languages[language()];
       select.setAttribute("aria-label", tr("\u8BED\u8A00"));
       select.title = tr("\u8BED\u8A00");
-      select.parentElement.dataset.lang = language().split("-")[0].toUpperCase();
+      select.dataset.lang = language().split("-")[0].toUpperCase();
+      select.style.setProperty(
+        "--locale-id",
+        JSON.stringify(select.dataset.lang)
+      );
     };
     update2();
     document.addEventListener("localechange", update2);
     select.onchange = () => {
-      api.setLocale(select.value);
+      api.setLocale(ids[names.indexOf(select.value)]);
       try {
         localStorage.setItem("senyu-locale", language());
       } catch {

@@ -5,10 +5,15 @@ export async function checkLocales(page) {
   const url = pathToFileURL("index.html").href;
   await page.goto(url + "?lang=en-GB");
   const selector = page.locator("#language");
-  assert.equal(await selector.inputValue(), "en");
+  async function languageSelect(locale) {
+    await selector.locator(".nu-trigger").click();
+    const name = await page.evaluate((key) => Senyu.languages[key], locale);
+    await selector.getByRole("option", { name, exact: true }).click();
+  }
+  assert.equal(await page.getAttribute("html", "lang"), "en");
   await page.locator("n-input input").fill("Acer · 枫");
   await page.locator("n-password input").fill("sample");
-  await page.locator("n-select .nu-trigger").click();
+  await page.locator(".cards n-select .nu-trigger").click();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await page.locator("n-upload input").setInputFiles({
@@ -27,7 +32,7 @@ export async function checkLocales(page) {
   };
   const heads = new Set();
   for (const [locale, title] of Object.entries(titles)) {
-    await selector.selectOption(locale);
+    await languageSelect(locale);
     const heading = await page.textContent("h1");
     assert.equal(heading, title);
     heads.add(heading);
@@ -40,7 +45,7 @@ export async function checkLocales(page) {
     );
     assert.ok(
       await page
-        .locator("n-select")
+        .locator(".cards n-select")
         .evaluate((e) => e.value === e.getAttribute("options").split(",")[1]),
     );
     await page.locator("n-date .nu-trigger").click();
@@ -58,7 +63,7 @@ export async function checkLocales(page) {
       const untranslated = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            "body *:not(#language,#language option,script,style)",
+            "body *:not(#language,#language *,script,style)",
           ),
         ]
           .flatMap((e) => [
@@ -94,12 +99,12 @@ export async function checkLocales(page) {
   }
   assert.equal(heads.size, 7);
   await page.goto(url + "#design");
-  assert.equal(await selector.inputValue(), "es");
+  assert.equal(await page.getAttribute("html", "lang"), "es");
   assert.match(await page.textContent("#spec pre"), /setLocale\('es'\)/);
   await page.goto(pathToFileURL("example.html").href + "?lang=de");
   await page.locator("n-input input").fill("Sakura");
   await page.locator('n-button[type="submit"] button').click();
-  await selector.selectOption("ja");
+  await languageSelect("ja");
   assert.match(await page.textContent("#note"), /Sakura.*湿度/);
   assert.equal(await page.locator("n-input input").inputValue(), "Sakura");
   assert.equal(await page.textContent("h1"), "自然観察ノート");

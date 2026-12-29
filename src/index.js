@@ -56,6 +56,7 @@ function define(name, mount) {
         if (key === "value") this.secret = undefined;
         if (this.syncProgress && (key === "value" || key === "status"))
           this.syncProgress();
+        else if (this.syncSlider && key === "value") this.syncSlider();
         else this.redraw();
       }
       constructor() {
@@ -81,6 +82,7 @@ function define(name, mount) {
         this.cleanup?.();
         this.cleanup = null;
         this.localize = null;
+        this.syncSlider = null;
         this.closePanel = null;
         this.mounted = false;
       }
@@ -304,6 +306,11 @@ define("slider", (el, a, $) => {
     input.setAttribute("aria-valuetext", $("output").textContent);
     el.update(input.value);
   }
+  // Move the thumb without remounting the range input or losing pointer capture.
+  el.syncSlider = () => {
+    input.value = a("value", 50);
+    paint();
+  };
   input.oninput = paint;
   if (el.hasAttribute("water")) pond(el, input);
   input.onchange = () =>

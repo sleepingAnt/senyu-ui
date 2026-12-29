@@ -27,31 +27,11 @@
           <a href="#favorites">我的收藏<sup id="saved-count"></sup></a>
         </nav>
         <div class="tools">
-          <label class="language"
-            ><svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <ellipse cx="12" cy="12" rx="4" ry="9" />
-              <path d="M3 12h18" /></svg
-            ><select id="language" aria-label="语言"></select
-          ></label>
-          <button
-            id="motion"
-            role="switch"
-            aria-checked="true"
-            aria-label="交互动效"
-            title="交互动效"
-          >
-            <span data-icon="wind"></span><span>动效</span><i></i>
-          </button>
-          <span class="divider"></span>
+          <n-select
+            id="language"
+            images="cherry,oak,marigold,lotus,fern,pine,sunflower"
+          ></n-select>
+          <n-switch id="motion" on="" off="" checked></n-switch>
           <button
             id="theme"
             aria-label="切换夜间模式"
@@ -73,47 +53,37 @@
           <h1>自然控件图鉴</h1>
           <p id="hero-caption">一套随地域与四季变化的自然交互组件库</p>
           <div class="climate">
-            <div class="habitat">
-              <button
-                id="habitat"
-                aria-expanded="false"
-                aria-controls="places"
-              ></button>
-              <div id="places" role="group" aria-label="切换场景" hidden></div>
-            </div>
-            <div id="seasons" role="group" aria-label="切换季节"></div>
+            <n-select id="habitat"></n-select>
+            <n-tabs id="seasons" options="春,夏,秋,冬"></n-tabs>
           </div>
         </div>
       </div>
       <div class="wrap">
         <section id="library" aria-label="交互组件">
           <div class="toolbar">
-            <div class="filters" role="group" aria-label="组件分类"></div>
-            <label class="finder">
-              <span data-icon="search"></span>
-              <input
-                type="search"
-                autocomplete="off"
-                placeholder="搜索组件…"
-                aria-label="搜索组件"
-              />
+            <n-segmented class="filters"></n-segmented>
+            <div class="finder">
+              <n-search id="lookup"></n-search>
               <kbd>/</kbd>
               <button class="clear" aria-label="清空搜索" hidden>
                 <span data-icon="x"></span>
               </button>
-            </label>
+            </div>
           </div>
           <p class="sr-only" role="status" id="search-status"></p>
           <div class="cards"></div>
           <div id="empty" hidden>
             <h2></h2>
             <p></p>
-            <button class="primary"></button>
+            <n-button id="again"></n-button>
           </div>
         </section>
         <section id="spec" hidden></section>
         <footer>
-          <span class="spray"></span><em>森语 UI</em><span class="spray"></span>
+          <span class="spray"></span><a href="./example.html">自然观察札记</a
+          ><em>·</em>
+          <a href="https://github.com/sleepingAnt/senyu-ui">GitHub ↗</a
+          ><span class="spray"></span>
         </footer>
       </div>
     </main>
@@ -128,18 +98,12 @@
           ></button>
         </header>
         <div class="demo"></div>
-        <label id="progress-states" hidden
-          >任务状态
-          <select>
-            <option value="active">进行中</option>
-            <option value="paused">暂停</option>
-            <option value="indeterminate">总量未知</option>
-            <option value="error">出错</option>
-          </select>
-        </label>
+        <div id="progress-states" hidden>
+          任务状态 <n-select images="shoot,fern,bud,marigold"></n-select>
+        </div>
         <p class="concept"></p>
         <div class="snippet-title">
-          <b>组件用法</b><button id="copy"></button>
+          <b>组件用法</b><n-button id="copy"></n-button>
         </div>
         <pre tabindex="0"><code></code></pre>
         <p class="usage">

@@ -359,11 +359,9 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
   }
   function installLanguage() {
     const select = document.querySelector("#language");
-    for (const [id, name] of Object.entries(api.languages)) {
-      const option = new Option(name, id);
-      option.lang = id;
-      select.add(option);
-    }
+    const names = Object.values(api.languages);
+    const ids = Object.keys(api.languages);
+    select.setAttribute("options", names.join(","));
     let saved;
     try {
       saved = localStorage.getItem("senyu-locale");
@@ -373,15 +371,20 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     const preferred = api.resolveLocale(query || saved || navigator.language);
     api.setLocale(preferred);
     const update = () => {
-      select.value = language();
+      select.setAttribute("label", tr("\u8BED\u8A00"));
+      select.value = api.languages[language()];
       select.setAttribute("aria-label", tr("\u8BED\u8A00"));
       select.title = tr("\u8BED\u8A00");
-      select.parentElement.dataset.lang = language().split("-")[0].toUpperCase();
+      select.dataset.lang = language().split("-")[0].toUpperCase();
+      select.style.setProperty(
+        "--locale-id",
+        JSON.stringify(select.dataset.lang)
+      );
     };
     update();
     document.addEventListener("localechange", update);
     select.onchange = () => {
-      api.setLocale(select.value);
+      api.setLocale(ids[names.indexOf(select.value)]);
       try {
         localStorage.setItem("senyu-locale", language());
       } catch {
@@ -1238,90 +1241,40 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       }
     }
     const { environments: environments2, seasons, setScene } = Senyu;
-    const locationButton = $("#habitat"), places = $("#places");
+    const locationButton = $("#habitat"), seasonTabs = $("#seasons");
     const updateLabels = staticLabels(document.body);
     installLanguage();
     updateLabels();
     const seasonKeys = ["\u6625", "\u590F", "\u79CB", "\u51AC"];
     let seasonNames = seasonKeys.map(tr);
-    const seasonImages = ["cherry", "sunflower", "maple", "flake"];
     const known = read("landscape", {});
     let scene = Object.hasOwn(environments2, known.scene) ? known.scene : "forest";
     let season = seasons.includes(known.season) ? known.season : "spring";
     const bio = (key, h = Senyu.habitat()) => '<span class="bio" aria-hidden="true">' + Senyu.svgArt(key, h, true) + "</span>";
     $(".emblem").innerHTML = bio("oak") + bio("acorn");
     $("#empty").insertAdjacentHTML("afterbegin", Senyu.art("seed"));
+    all(".mast nav a").forEach(
+      (a, i) => a.insertAdjacentHTML(
+        "afterbegin",
+        Senyu.art(["sprig", "marigold", "acorn"][i])
+      )
+    );
     const landscape = installLandscape($(".landscape"));
-    const labelFor = (key) => bio(environments2[key].symbol, Senyu.habitat(key, "spring")) + tr(environments2[key].title);
-    function toggleMenu(show) {
-      places.hidden = !show;
-      locationButton.setAttribute("aria-expanded", show);
-      if (show)
-        animate(
-          places,
-          [
-            { transform: "translateY(-4px)", opacity: 0 },
-            { transform: "translateY(0)", opacity: 1 }
-          ],
-          { duration: 200 }
-        );
+    const habitats = Object.keys(environments2);
+    const names = () => habitats.map((key) => tr(environments2[key].title));
+    locationButton.setAttribute(
+      "images",
+      habitats.map((key) => environments2[key].symbol).join(",")
+    );
+    locationButton.onchange = () => chooseClimate(habitats[names().indexOf(locationButton.value)], season);
+    seasonTabs.onchange = () => chooseClimate(scene, seasons[seasonNames.indexOf(seasonTabs.value)]);
+    function climateLabels() {
+      locationButton.setAttribute("label", tr("\u5207\u6362\u573A\u666F"));
+      locationButton.setAttribute("options", names().join(","));
+      seasonTabs.setAttribute("aria-label", tr("\u5207\u6362\u5B63\u8282"));
+      seasonTabs.setAttribute("options", seasonNames.join(","));
     }
-    for (const id of Object.keys(environments2)) {
-      const b = document.createElement("button");
-      b.dataset.place = id;
-      b.innerHTML = labelFor(id) + icon("check");
-      b.onclick = () => {
-        toggleMenu(false);
-        locationButton.focus();
-        chooseClimate(id, season);
-      };
-      places.append(b);
-    }
-    locationButton.onclick = () => toggleMenu(places.hidden);
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".habitat")) toggleMenu(false);
-    });
-    document.addEventListener("focusin", (e) => {
-      if (!e.target.closest(".habitat")) toggleMenu(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !places.hidden) {
-        toggleMenu(false);
-        locationButton.focus();
-      }
-      if (places.contains(e.target) && [
-        "ArrowDown",
-        "ArrowUp",
-        "ArrowLeft",
-        "ArrowRight",
-        "Home",
-        "End"
-      ].includes(e.key)) {
-        e.preventDefault();
-        const allPlaces = [...places.children];
-        const columns = getComputedStyle(places).gridTemplateColumns.split(" ").length;
-        const offset = {
-          ArrowDown: columns,
-          ArrowUp: -columns,
-          ArrowLeft: -1,
-          ArrowRight: 1
-        }[e.key];
-        const index = e.key === "Home" ? 0 : e.key === "End" ? allPlaces.length - 1 : allPlaces.indexOf(e.target) + offset;
-        allPlaces[(index + allPlaces.length) % allPlaces.length].focus();
-      }
-      if (e.key === "ArrowDown" && e.target === locationButton) {
-        e.preventDefault();
-        toggleMenu(true);
-        places.querySelector("[aria-pressed=true]").focus();
-      }
-    });
-    seasons.forEach((s, i) => {
-      const btn = document.createElement("button");
-      btn.innerHTML = bio(seasonImages[i], Senyu.habitat("forest", s)) + seasonNames[i];
-      btn.setAttribute("aria-label", seasonNames[i] + (zh() ? "\u5B63" : ""));
-      btn.onclick = () => chooseClimate(scene, s);
-      $("#seasons").append(btn);
-    });
+    climateLabels();
     function materialName(name, id) {
       if (!zh()) return guide(id, language()).split("~")[0];
       const h = Senyu.currentHabitat();
@@ -1376,23 +1329,14 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     }
     function renderClimate(init) {
       const s = scene, index = seasons.indexOf(season);
-      locationButton.innerHTML = labelFor(s) + icon("down");
+      locationButton.value = tr(environments2[s].title);
+      seasonTabs.value = seasonNames[index];
       const h = Senyu.currentHabitat();
       const [region, note] = observation();
       locationButton.title = region + " \xB7 " + note;
       climateCaption = !init;
       if (climateCaption)
         $("#hero-caption").textContent = region + " \xB7 " + tr(h.title) + "   /   " + note;
-      locationButton.setAttribute(
-        "aria-label",
-        tr("\u5207\u6362\u573A\u666F") + " \xB7 " + tr(environments2[s].title)
-      );
-      all("#places button").forEach(
-        (b) => b.setAttribute("aria-pressed", b.dataset.place === s)
-      );
-      all("#seasons button").forEach(
-        (b, i) => b.setAttribute("aria-pressed", i === index)
-      );
     }
     function chooseClimate(s, t, init = false) {
       if (!init && s === scene && t === season) return;
@@ -1454,12 +1398,12 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     const stored = read("saved", []);
     const saved = new Set(Array.isArray(stored) ? stored : []);
     const groups = [
-      ["\u5168\u90E8\u7EC4\u4EF6", "grid"],
-      ["\u57FA\u7840\u64CD\u4F5C", "tap"],
-      ["\u8868\u5355\u8F93\u5165", "form"],
-      ["\u5BFC\u822A", "sign"],
-      ["\u6570\u636E\u5C55\u793A", "layers"],
-      ["\u53CD\u9988", "bell"]
+      "\u5168\u90E8\u7EC4\u4EF6",
+      "\u57FA\u7840\u64CD\u4F5C",
+      "\u8868\u5355\u8F93\u5165",
+      "\u5BFC\u822A",
+      "\u6570\u636E\u5C55\u793A",
+      "\u53CD\u9988"
     ];
     const entries = [
       [
@@ -1842,9 +1786,10 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     function setMotion(on) {
       root.dataset.motion = on ? "on" : "off";
-      $("#motion").setAttribute("aria-checked", on);
+      $("#motion").setAttribute("label", tr("\u4EA4\u4E92\u52A8\u6548"));
+      $("#motion").checked = on;
       if (!on) document.getAnimations().forEach((anim) => anim.cancel());
-      $("#motion").disabled = reduced.matches;
+      $("#motion").toggleAttribute("disabled", reduced.matches);
       $("#motion").title = reduced.matches ? tr("\u5DF2\u8DDF\u968F\u7CFB\u7EDF\u51CF\u5C11\u52A8\u6001\u6548\u679C") : tr("\u4EA4\u4E92\u52A8\u6548");
     }
     function setTheme(night) {
@@ -1858,8 +1803,8 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     setMotion(!reduced.matches && read("motion", true));
     setTheme(read("night", false));
     reduced.onchange = () => setMotion(!reduced.matches && read("motion", true));
-    $("#motion").onclick = () => {
-      setMotion(root.dataset.motion === "off");
+    $("#motion").onchange = () => {
+      setMotion($("#motion").checked);
       save("motion", root.dataset.motion === "on");
     };
     $("#theme").onclick = () => {
@@ -1869,8 +1814,16 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       if (page === "design") renderDesign();
     };
     let group = 0, page = "gallery";
-    const finder = $(".finder input");
+    const finder = $("#lookup");
+    function toolLabels() {
+      finder.setAttribute("placeholder", tr("\u641C\u7D22\u7EC4\u4EF6\u2026"));
+      finder.setAttribute("label", tr("\u641C\u7D22\u7EC4\u4EF6"));
+      finder.setAttribute("options", entries.map(([, id]) => id).join(","));
+      filterBar.setAttribute("label", tr("\u7EC4\u4EF6\u5206\u7C7B"));
+      filterBar.setAttribute("options", groups.map((name) => tr(name)).join(","));
+    }
     const filterBar = $(".filters");
+    toolLabels();
     const dialog = $("#details");
     const cardData = /* @__PURE__ */ new Map();
     const cards = [];
@@ -1895,7 +1848,7 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       cardData.set(card, entry);
       cards.push(card);
       card.innerHTML = `<header><h2>${name}<small>${id}</small></h2>
-      <button class="favorite">${icon("heart")}</button>
+      <button class="favorite">${Senyu.art("log")}${icon("heart")}</button>
       <button class="inspect">${icon("expand")}</button>
     </header><div class="demo" data-kind="${id}">${localMarkup(example)}</div>`;
       card.querySelector(".favorite").onclick = (e) => {
@@ -1912,29 +1865,24 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       $(".cards").append(card);
     });
     syncSaved();
-    groups.forEach(([name, symbol], i) => {
-      const btn = document.createElement("button");
-      btn.innerHTML = icon(symbol) + tr(name);
-      btn.onclick = () => {
-        group = i;
-        if (page === "gallery")
-          history.replaceState(null, "", i === 2 ? "#forms" : "#gallery");
-        filter(true);
-        if (filterBar.scrollWidth > filterBar.clientWidth)
-          filterBar.scrollTo({
-            left: btn.offsetLeft - 22,
-            behavior: motion() ? "smooth" : "instant"
-          });
-      };
-      filterBar.append(btn);
-    });
+    filterBar.onchange = () => {
+      group = groups.findIndex((name) => tr(name) === filterBar.value);
+      if (page === "gallery")
+        history.replaceState(null, "", group === 2 ? "#forms" : "#gallery");
+      filter(true);
+      if (filterBar.scrollWidth > filterBar.clientWidth) {
+        const selected = filterBar.children[group];
+        filterBar.scrollTo({
+          left: selected.offsetLeft - 22,
+          behavior: motion() ? "smooth" : "instant"
+        });
+      }
+    };
     function filter(enter = false) {
       const text = finder.value.toLowerCase().trim();
       $(".clear").hidden = !finder.value;
       $(".finder kbd").hidden = !!finder.value;
-      all(".filters button").forEach(
-        (btn, i) => btn.setAttribute("aria-pressed", i === group)
-      );
+      filterBar.value = tr(groups[group]);
       let count = 0;
       cards.forEach((card) => {
         const [title, id, category, , , keywords] = cardData.get(card);
@@ -1962,8 +1910,8 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       const none = page === "favorites" && !saved.size;
       $("#empty h2").textContent = none ? tr("\u8FD8\u6CA1\u6709\u6536\u85CF") : tr("\u6CA1\u6709\u627E\u5230\u76F8\u5173\u7EC4\u4EF6");
       $("#empty p").textContent = none ? tr("\u70B9\u51FB\u7EC4\u4EF6\u53F3\u4E0A\u89D2\u7684\u7231\u5FC3\uFF0C\u5C31\u80FD\u5728\u8FD9\u91CC\u627E\u5230\u5B83\u3002") : tr("\u8BD5\u8BD5\u5176\u4ED6\u5173\u952E\u8BCD\uFF0C\u6216\u5207\u6362\u7EC4\u4EF6\u5206\u7C7B\u3002");
-      $("#empty button").textContent = none ? tr("\u6D4F\u89C8\u56FE\u9274") : tr("\u6E05\u9664\u7B5B\u9009");
-      $("#empty button").onclick = () => {
+      leafLabel($("#again"), none ? tr("\u6D4F\u89C8\u56FE\u9274") : tr("\u6E05\u9664\u7B5B\u9009"));
+      $("#again").onclick = () => {
         if (none) location.hash = "gallery";
         else {
           finder.value = "";
@@ -1973,17 +1921,21 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       };
     }
     finder.oninput = () => filter();
+    function leafLabel(el, text) {
+      el.source = esc(text);
+      el.querySelector(".nu-leaf > span:last-child").textContent = text;
+    }
     $(".clear").onclick = () => {
       finder.value = "";
       filter();
-      finder.focus();
+      finder.querySelector("input").focus();
     };
     document.addEventListener("keydown", (e) => {
       if ($("dialog[open]") || $("input:focus, textarea:focus, select:focus") || page === "design")
         return;
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        finder.focus();
+        finder.querySelector("input").focus();
       }
     });
     function inspect([name, id, , example, concept]) {
@@ -1998,21 +1950,26 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       const progress = demo2.querySelector("n-progress");
       states.hidden = !progress;
       if (progress) {
-        const select = states.querySelector("select");
-        select.value = "active";
+        const select = states.querySelector("n-select");
+        const codes = ["active", "paused", "indeterminate", "error"];
+        const labels = ["\u8FDB\u884C\u4E2D", "\u6682\u505C", "\u603B\u91CF\u672A\u77E5", "\u51FA\u9519"].map(tr);
+        select.setAttribute("label", tr("\u4EFB\u52A1\u72B6\u6001"));
+        select.setAttribute("options", labels.join(","));
+        select.value = labels[0];
         select.onchange = () => {
-          progress.setAttribute("status", select.value);
+          const status = codes[labels.indexOf(select.value)];
+          progress.setAttribute("status", status);
           const sample = document.createElement("div");
           sample.setAttribute("value", Math.round(+progress.value));
           if (progress.hasAttribute("insect"))
             sample.setAttribute("insect", "worm");
-          sample.setAttribute("status", select.value);
+          sample.setAttribute("status", status);
           $("#details pre code").textContent = "<n-progress " + [...sample.attributes].map((a) => a.name + '="' + a.value + '"').join(" ") + "></n-progress>";
-          $("#copy").innerHTML = icon("copy") + tr("\u590D\u5236\u4EE3\u7801");
+          leafLabel($("#copy"), tr("\u590D\u5236\u4EE3\u7801"));
         };
       }
       $("#details pre code").textContent = example;
-      $("#copy").innerHTML = icon("copy") + tr("\u590D\u5236\u4EE3\u7801");
+      leafLabel($("#copy"), tr("\u590D\u5236\u4EE3\u7801"));
       dialog.showModal();
       dialog.scrollTop = 0;
     }
@@ -2023,14 +1980,9 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     dialog.onclose = () => {
       if (!dialog.open) {
         $("#details .demo").replaceChildren();
-        for (const sel of [
-          "#detail-title",
-          ".concept",
-          "#details pre code",
-          "#copy"
-        ])
+        for (const sel of ["#detail-title", ".concept", "#details pre code"])
           $(sel).replaceChildren();
-        $("#progress-states select").onchange = null;
+        $("#progress-states n-select").onchange = null;
       }
     };
     $("#copy").onclick = async () => {
@@ -2047,7 +1999,7 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
         }
         selection.removeAllRanges();
       }
-      $("#copy").innerHTML = icon("check") + tr("\u5DF2\u590D\u5236");
+      leafLabel($("#copy"), tr("\u5DF2\u590D\u5236"));
     };
     const snippet = () => `<link rel="stylesheet" href="./nature.css">
 <script src="./nature.js" defer><\/script>
@@ -2080,7 +2032,7 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
       <article class="intro">
         <h2>${tr("\u68EE\u8BED UI")} <small>Nature UI Kit</small></h2>
         <p>${zh() ? `\u68EE\u8BED\u628A\u5E38\u89C1\u7684\u7F51\u9875\u63A7\u4EF6\u505A\u6210\u53EF\u4EE5\u89E6\u78B0\u7684\u81EA\u7136\u7269\u3002\u53F6\u7247\u6309\u4E0B\u4F1A\u56DE\u5F39\uFF0C\u9732\u73E0\u6CBF\u7740\u85E4\u8513\u6EDA\u52A8\uFF0C\u82B1\u6735\u5728\u9009\u4E2D\u65F6\u7EFD\u5F00\u3002\u5171 42 \u4E2A\u81EA\u5B9A\u4E49\u5143\u7D20\u3001${entries.length} \u4E2A\u6F14\u793A\uFF0C\u63D0\u4F9B 16 \u79CD\u573A\u666F\u548C\u56DB\u4E2A\u5B63\u8282\u3002` : tr("\u7B80\u4ECB")}</p>
-        <div class="intro-links"><a href="./docs/research/index.html">${tr("\u751F\u6001\u8C03\u7814")}</a><a class="primary" href="./senyu-ui.zip" download>${icon("down")}${tr("\u4E0B\u8F7D\u7EC4\u4EF6\u5E93")}</a><a href="#gallery">${tr("\u4F53\u9A8C\u5168\u90E8\u7EC4\u4EF6")} ${icon("right")}</a></div>
+        <div class="intro-links"><a href="https://github.com/sleepingAnt/senyu-ui">GitHub \u2197</a><a href="./docs/research/index.html">${tr("\u751F\u6001\u8C03\u7814")}</a><a class="download" href="./senyu-ui.zip" download>${Senyu.art("leaf")}<span>${tr("\u4E0B\u8F7D\u7EC4\u4EF6\u5E93")}</span></a><a href="#gallery">${tr("\u4F53\u9A8C\u5168\u90E8\u7EC4\u4EF6")} ${icon("right")}</a></div>
       </article>
       <article class="palette"><h2>${tr(environments2[scene].title)} \xB7 ${seasonNames[seasons.indexOf(season)]}<small>${tr("\u4E3B\u9898\u914D\u8272")}</small></h2>
         <p>${locationButton.title} \xB7 ${tr("\u70B9\u51FB\u8272\u5757\u590D\u5236\u8272\u503C\u3002")}</p><div class="samples">${colorChips}</div>
@@ -2157,21 +2109,15 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     document.addEventListener("localechange", () => {
       updateLabels();
       seasonNames = seasonKeys.map(tr);
-      all("#places button").forEach(
-        (b) => b.innerHTML = labelFor(b.dataset.place) + icon("check")
-      );
-      all("#seasons button").forEach((b, i) => {
-        b.lastChild.textContent = seasonNames[i];
-        b.setAttribute("aria-label", seasonNames[i] + (zh() ? "\u5B63" : ""));
-      });
+      climateLabels();
+      toolLabels();
+      $("#progress-states n-select").removeAttribute("options");
+      $("#progress-states n-select").removeAttribute("label");
       renderClimate(!climateCaption);
       for (const card of cards) {
         const [name, id] = cardData.get(card);
         card.querySelector("h2").firstChild.textContent = materialName(name, id);
       }
-      all(".filters button").forEach(
-        (b, i) => b.innerHTML = icon(groups[i][1]) + tr(groups[i][0])
-      );
       setMotion(root.dataset.motion === "on");
       setTheme(root.dataset.theme === "night");
       renderTitle();
@@ -2181,6 +2127,7 @@ kelp|North Pacific~New blades~Surface canopy~Fronds torn by currents~Swaying in 
     });
     window.onhashchange = route;
     route();
+    $("#up").insertAdjacentHTML("afterbegin", Senyu.art("leaf"));
     $("#up").onclick = () => window.scrollTo({ top: 0, behavior: motion() ? "smooth" : "instant" });
     window.addEventListener(
       "scroll",

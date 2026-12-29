@@ -33,8 +33,8 @@ export async function checkFields(page) {
   await click("n-color .nu-trigger");
   await click('n-color [aria-label="#d79235"]');
   assert.equal(await value("n-color"), "#d79235");
-  await click("n-segmented button:last-child");
-  assert.equal(await value("n-segmented"), "结果");
+  await click(".cards n-segmented button:last-child");
+  assert.equal(await value(".cards n-segmented"), "结果");
   await page.fill("n-pin input", "12x34567");
   assert.equal(await value("n-pin"), "123456");
   await page.fill("n-password input", "demo-only");
@@ -59,21 +59,21 @@ export async function checkFields(page) {
   assert.ok(await page.isHidden("n-alert div"));
   await click("n-alert > button");
   assert.equal(await page.locator("n-timeline li").count(), 3);
-  await page.fill("n-search input", "银");
+  await page.fill(".cards n-search input", "银");
   await key("ArrowDown");
   await key("Enter");
-  assert.equal(await value("n-search"), "银莲花");
+  assert.equal(await value(".cards n-search"), "银莲花");
   await page.setViewportSize({ width: 350, height: 630 });
   await click(".card:has(n-date) .inspect");
-  await click("#details .nu-trigger");
+  await click("#details .demo .nu-trigger");
   await click("#details .nu-period");
   await click("#details .nu-period");
   await click('#details [data-period="8"]');
   await click('#details [data-period="1"]');
   await click('#details [data-day="2028-02-29"]');
   assert.equal(await value("#details n-date"), "2028-02-29");
-  await click("#details .nu-trigger");
-  const box = await page.locator("#details .nu-panel").boundingBox();
+  await click("#details .demo .nu-trigger");
+  const box = await page.locator("#details .demo .nu-panel").boundingBox();
   assert.ok(
     box.x >= 0 &&
       box.x + box.width <= 350 &&
@@ -82,7 +82,7 @@ export async function checkFields(page) {
   );
   await key("Escape");
   assert.ok(await page.isVisible("#details"));
-  assert.ok(await page.isHidden("#details .nu-panel"));
+  assert.ok(await page.isHidden("#details .demo .nu-panel"));
   await click("#details .close");
   await page.setViewportSize({ width: 1366, height: 820 });
   console.log(

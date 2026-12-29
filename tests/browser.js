@@ -68,7 +68,7 @@ import { pathToFileURL } from "node:url";
       checks,
       [0, 1, 50, 99, 100, 100, 0].map((n) => [n, n + "%"]),
     );
-    await click("n-switch input");
+    await click(".cards n-switch input");
     await click("n-checkbox:nth-child(2) input");
     await click('n-radio input[value="清晨"]');
     await click("n-rate button:nth-child(3)");
@@ -80,7 +80,7 @@ import { pathToFileURL } from "node:url";
     const getState = () =>
       page.evaluate(() =>
         [
-          "n-switch",
+          ".cards n-switch",
           "n-checkbox:nth-child(2)",
           "n-radio",
           "n-rate",
@@ -137,11 +137,12 @@ import { pathToFileURL } from "node:url";
       document.querySelector("n-progress").removeAttribute("status"),
     );
     const keys = new Set();
-    for (const scene of await page.evaluate(() =>
-      Object.keys(Senyu.environments),
-    )) {
-      await click("#habitat");
-      await click("[data-place=" + scene + "]");
+    for (const [index, scene] of (
+      await page.evaluate(() => Object.keys(Senyu.environments))
+    ).entries()) {
+      await click("#habitat .nu-trigger");
+      await page.locator("#habitat .nu-option").nth(index).click();
+      assert.equal(await page.getAttribute("html", "data-scene"), scene);
       for (let season = 1; season <= 4; season++) {
         await click("#seasons button:nth-child(" + season + ")");
 
@@ -171,18 +172,19 @@ import { pathToFileURL } from "node:url";
     }
     assert.equal(keys.size, 64);
     console.log("64 scenes OK");
-    await click("#motion");
+    await click("#motion input");
+    assert.equal(await page.getAttribute("html", "data-motion"), "off");
     await click("#theme");
     await click("n-button button");
     await click("n-number button:last-child");
     assert.equal(await val("n-number"), "4");
     await click('n-progress [aria-label="增加进度"]');
     assert.equal(await val("n-progress"), "70");
-    await click("n-select .nu-trigger");
+    await click(".cards n-select .nu-trigger");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    assert.equal(await val("n-select"), "林间空地");
-    await page.fill("n-search input", "银杏");
+    assert.equal(await val(".cards n-select"), "林间空地");
+    await page.fill(".cards n-search input", "银杏");
     await page.keyboard.press("Escape");
     await click("n-date .nu-trigger");
     await page.keyboard.press("Shift+PageUp");
@@ -196,8 +198,8 @@ import { pathToFileURL } from "node:url";
     await click("n-tags button.nu-round");
     await click("n-pages button:last-child");
     assert.equal(await val("n-pages"), "3");
-    await click("n-tabs button:nth-child(4)");
-    assert.equal(await val("n-tabs"), "冬");
+    await click(".cards n-tabs button:nth-child(4)");
+    assert.equal(await val(".cards n-tabs"), "冬");
     await click("n-steps button:last-child");
     await click("n-crumb button");
     await click("n-menu .nu-trigger");
@@ -237,6 +239,7 @@ import { pathToFileURL } from "node:url";
         location.hash,
     );
     await page.fill(".finder input", "Radio");
+    await page.keyboard.press("Enter");
     assert.equal(await visibleCount(), 1);
     await click(".clear");
     await click(".filters button:nth-child(2)");
@@ -298,7 +301,11 @@ import { pathToFileURL } from "node:url";
       assert.ok(result[2] > 0);
       if (await page.locator("#details n-progress").count()) {
         for (const state of ["paused", "error", "indeterminate", "active"]) {
-          await page.selectOption("#progress-states select", state);
+          await click("#progress-states .nu-trigger");
+          await page
+            .locator("#progress-states .nu-option")
+            .nth(["active", "paused", "indeterminate", "error"].indexOf(state))
+            .click();
           assert.equal(
             await page.getAttribute("#details n-progress", "status"),
             state,
@@ -346,6 +353,26 @@ import { pathToFileURL } from "node:url";
     await click("#clear-note");
     assert.notEqual(await val("n-input"), "雪松");
     await checkLocales(page);
+    await page.goto(pathToFileURL("docs/research/index.html").href);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.waitForFunction(
+      () => +document.querySelector(".reader n-progress").value > 99,
+    );
+    await click("n-checkbox input");
+    assert.equal(
+      await page.locator("n-checkbox input").first().isChecked(),
+      true,
+    );
+    await page.goto(pathToFileURL("docs/research/ant-study.html").href);
+    await click("#terrain button:last-child");
+    assert.equal(await val("#terrain"), "上坡");
+    const range = page.locator("#phase input");
+    await range.press("Home");
+    await range.press("ArrowRight");
+    assert.equal(await val("#phase"), "1");
+    await click("#mark input");
+    assert.equal(await page.isHidden("#points"), true);
+    console.log("Research controls OK");
   } finally {
     console.log("errors:", errors);
     await browser.close();

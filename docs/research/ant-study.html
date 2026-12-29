@@ -4,6 +4,7 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>负重行走 · 切叶蚁步态观察</title>
+<link rel="stylesheet" href="../../nature.css">
 <style>
   *{box-sizing:border-box}
   :root{font-family:"PingFang SC","Microsoft Yahei",sans-serif;background:#f1efe6;color:#273627}
@@ -18,14 +19,15 @@
   figure{margin:21px 0;background:#fffdf6;border-radius:12px;border:1px solid #d8d7c6;box-shadow:0 4px 15px #5241260d;overflow:hidden}
   #plate{display:block;width:100%}
   .controls{padding:21px 25px}
-  button,input{cursor:pointer;accent-color:#385935}
-  button{background:none;color:#465036;font:inherit;font-size:14px;border:none;border-radius:7px;padding:10px 15px;white-space:nowrap}
-  button:hover{background:#dedecb}
-  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b36929;outline-offset:2px}
-  .choice{background:#f1f0e6;padding:3px;gap:2px;border-radius:9px;flex-wrap:nowrap}
-  button[aria-pressed=true],#play{color:white;background:#34573f;box-shadow:0 2px 3px #4c392222}
-  #play{width:103px;height:44px;letter-spacing:.08em}
-  .tools{gap:10px;flex-wrap:wrap}
+  .choice{font-size:13px;gap:2px}
+  .choice button{padding:5px 8px; white-space:nowrap}
+  .choice button .nu-art{width:19px}
+  #play{width:112px}
+  #phase{flex:1;min-width:0;max-width:none}
+  #phase .nu-scale,#phase output{display:none}
+  #mark .nu-choice{flex-direction:row}
+  #mark .nu-check{width:34px}
+    .tools{gap:10px;flex-wrap:wrap}
   .ruler{gap:16px;margin-top:19px;font-size:14px}
   input[type=range]{flex:1;min-width:0}
   output{width:4em;text-align:right;font-variant-numeric:tabular-nums}
@@ -36,14 +38,14 @@
   strong{display:block;color:#39462f;margin-bottom:5px}
   footer{border-top:1px solid #d4d6c5;margin-top:22px;padding-top:14px;line-height:1.8;font-size:13px;color:#62634f}
   a{color:#365a48;text-underline-offset:4px}
-  @media(max-width:810px){.tools{justify-content:flex-start}.controls{padding:15px}button{padding:10px 12px}.note{grid-template-columns:1fr;gap:15px}}
+  @media(max-width:810px){.tools{justify-content:flex-start}.controls{padding:15px}.note{grid-template-columns:1fr;gap:15px}}
   @media(max-width:620px){body{padding:16px 12px}.title{flex-direction:column;gap:3px}p{font-size:14px}em{font-size:16px}
   #plate{width:132%;margin:0 -16%}.controls{padding:12px}.tools{display:grid;grid-template-columns:auto 1fr;gap:10px 5px}
-    #play{width:auto}.choice button{flex:1;padding:10px 5px;font-size:13px}.ruler{margin-top:13px;gap:9px}
-    .tools{grid-template-columns:2fr 3fr}
+    .choice button{flex:1;padding:6px;font-size:13px}.ruler{margin-top:13px;gap:9px}
+    .tools{display:flex;align-items:center;justify-content:center}.choice{width:100%;flex-wrap:nowrap}
   .key{gap:10px}.scale{font-size:12px}.scale label{display:flex;align-items:center;gap:2px}header{font-size:11px}}
 </style>
-<header><b>森语　/　自然运动观察</b><span>01　膜翅目 · 蚁科</span></header>
+<header><a href="../../index.html">← 森语 UI</a><span>01　膜翅目 · 蚁科</span></header>
 <main>
   <div class="title"><h1>切叶蚁如何负重行走</h1><em>Atta vollenweideri</em></div>
   <p>试着换成长草叶，再切到上坡。留意大颚衔住的叶片角度，以及哪些脚还踩着枝面。</p>
@@ -105,21 +107,15 @@
     </svg>
     <figcaption class="controls">
       <div class="tools">
-        <button id="play" type="button">暂停</button>
-        <div class="choice" role="group" aria-label="慢放速度" id="speed">
-          <button data-n=".25">¼ 倍速</button><button data-n="1" aria-pressed="true">常速</button>
-        </div>
-        <div class="choice" role="group" aria-label="负载" id="load">
-          <button data-n="0" aria-pressed="true">短叶</button><button data-n="1">长叶</button>
-        </div>
-        <div class="choice" role="group" aria-label="坡度" id="terrain">
-          <button data-n="-1">下坡</button><button data-n="0" aria-pressed="true">平地</button><button data-n="1">上坡</button>
-        </div>
+        <n-button id="play">暂停</n-button>
+        <n-segmented id="speed" class="choice" label="慢放速度" options="¼ 倍速,常速" value="常速"></n-segmented>
+        <n-segmented id="load" class="choice" label="负载" options="短叶,长叶"></n-segmented>
+        <n-segmented id="terrain" class="choice" label="坡度" options="下坡,平地,上坡" value="平地"></n-segmented>
       </div>
-      <div class="ruler"><label for="phase">步态周期</label><input type="range" id="phase" min="0" max="1000" step="1" value="0"><output for="phase" id="phaseLabel">0%</output></div>
+      <div class="ruler"><span>步态周期</span><n-slider id="phase" label="步态周期" min="0" max="1000" step="1" value="0"></n-slider><output for="phase" id="phaseLabel">0%</output></div>
       <div class="scale">
         <div class="key"><i class="down"></i> 支撑 <i class="up"></i> 摆动 <span id="count"></span></div>
-        <label><input type="checkbox" id="mark" checked> 显示足端</label><span>拖动时间轴可逐帧观察</span>
+        <n-checkbox id="mark" checked>显示足端</n-checkbox><span>拖动时间轴可逐帧观察</span>
       </div>
     </figcaption>
   </figure>
@@ -131,6 +127,7 @@
     <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3534694/">负重稳定性研究</a>　·　<a href="https://pubmed.ncbi.nlm.nih.gov/20473675/">负载角度研究</a>　·　<a href="index.html">生境调研全文</a>
   </footer>
 </main>
+<script src="../../nature.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -280,7 +277,7 @@ function play(active){
   frame=0;
   prev=undefined;
   state.playing=active;
-  $('play').textContent=active?'暂停':'播放';
+  $('play').querySelector('.nu-leaf > span:last-child').textContent=active?'暂停':'播放';
   if(active&&!document.hidden)frame=requestAnimationFrame(tick);
 }
 $('play').onclick=()=>play(!state.playing);
@@ -291,11 +288,10 @@ $('phase').oninput=()=>{
   draw();
 };
 $('mark').onchange=()=>{ $('points').style.display=$('mark').checked?'':'none'; };
-for(const key of ['speed','load','terrain']){
-  const buttons=$(key).querySelectorAll('button');
-  for(const button of buttons)button.onclick=()=>{
-    state[key]=+button.dataset.n;
-    for(const sibling of buttons)sibling.setAttribute('aria-pressed',sibling===button);
+for(const [key,values] of Object.entries({speed:[.25,1],load:[0,1],terrain:[-1,0,1]})){
+  const control=$(key);
+  control.onchange=()=>{
+    state[key]=values[control.getAttribute('options').split(',').indexOf(control.value)];
     if(!state.playing){apparentLoad=state.load;slope=state.terrain;draw();}
   };
 }

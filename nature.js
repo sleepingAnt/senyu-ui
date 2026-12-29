@@ -2529,6 +2529,7 @@
           if (key === "value") this.secret = void 0;
           if (this.syncProgress && (key === "value" || key === "status"))
             this.syncProgress();
+          else if (this.syncSlider && key === "value") this.syncSlider();
           else this.redraw();
         }
         constructor() {
@@ -2554,6 +2555,7 @@
           this.cleanup?.();
           this.cleanup = null;
           this.localize = null;
+          this.syncSlider = null;
           this.closePanel = null;
           this.mounted = false;
         }
@@ -2757,6 +2759,10 @@
       input.setAttribute("aria-valuetext", $("output").textContent);
       el.update(input.value);
     }
+    el.syncSlider = () => {
+      input.value = a("value", 50);
+      paint();
+    };
     input.oninput = paint;
     if (el.hasAttribute("water")) pond(el, input);
     input.onchange = () => !el.hasAttribute("water") && animate(
