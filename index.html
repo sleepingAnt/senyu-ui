@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#faf8ef" />
+    <title>森语 UI · 自然控件图鉴</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="nature.css" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script src="nature.js" defer></script>
+    <script src="gallery.js" defer></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="logo" href="#gallery" aria-label="森语 UI 首页">
+          <span class="emblem"></span>
+          森语 <span>UI</span>
+        </a>
+        <nav aria-label="主导航">
+          <a href="#gallery">组件图鉴</a>
+          <a href="#design">设计规范</a>
+          <a href="#favorites">我的收藏<sup id="saved-count"></sup></a>
+        </nav>
+        <div class="tools">
+          <button
+            id="motion"
+            role="switch"
+            aria-checked="true"
+            aria-label="交互动效"
+            title="交互动效"
+          >
+            <span data-icon="wind"></span><span>动效</span><i></i>
+          </button>
+          <span class="divider"></span>
+          <button
+            id="theme"
+            aria-label="切换夜间模式"
+            title="切换夜间模式"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="landscape" aria-hidden="true"></div>
+        <div class="weather" aria-hidden="true"></div>
+        <div class="motes" aria-hidden="true"></div>
+        <div class="hero-type">
+          <div class="eyebrow">
+            <span class="spray"></span><span id="subtitle">NATURE UI KIT</span
+            ><span class="spray"></span>
+          </div>
+          <h1>自然控件图鉴</h1>
+          <p id="hero-caption">一套随地域与四季变化的自然交互组件库</p>
+          <div class="climate">
+            <div class="habitat">
+              <button
+                id="habitat"
+                aria-expanded="false"
+                aria-controls="places"
+              ></button>
+              <div id="places" role="group" aria-label="切换场景" hidden></div>
+            </div>
+            <div id="seasons" role="group" aria-label="切换季节"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <section id="library" aria-label="交互组件">
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label="组件分类"></div>
+            <label class="finder">
+              <span data-icon="search"></span>
+              <input
+                type="search"
+                autocomplete="off"
+                placeholder="搜索组件…"
+                aria-label="搜索组件"
+              />
+              <kbd>/</kbd>
+              <button class="clear" aria-label="清空搜索" hidden>
+                <span data-icon="x"></span>
+              </button>
+            </label>
+          </div>
+          <p class="sr-only" role="status" id="search-status"></p>
+          <div class="cards"></div>
+          <div id="empty" hidden>
+            <h2></h2>
+            <p></p>
+            <button class="primary"></button>
+          </div>
+        </section>
+        <section id="spec" hidden></section>
+        <footer>
+          <span class="spray"></span><em>森语 UI</em><span class="spray"></span>
+        </footer>
+      </div>
+    </main>
+    <dialog id="details" aria-labelledby="detail-title">
+      <div class="sheet">
+        <header>
+          <h2 id="detail-title"></h2>
+          <button
+            data-icon="close"
+            aria-label="关闭详情"
+            class="close"
+          ></button>
+        </header>
+        <div class="demo"></div>
+        <label id="progress-states" hidden
+          >任务状态
+          <select>
+            <option value="active">进行中</option>
+            <option value="paused">暂停</option>
+            <option value="indeterminate">总量未知</option>
+            <option value="error">出错</option>
+          </select>
+        </label>
+        <p class="concept"></p>
+        <div class="snippet-title">
+          <b>组件用法</b><button id="copy"></button>
+        </div>
+        <pre tabindex="0"><code></code></pre>
+        <p class="usage">
+          引入 nature.css 和 nature.js 即可使用，图形由代码实时绘制。
+        </p>
+      </div>
+    </dialog>
+    <button
+      id="up"
+      aria-label="回到顶部"
+      title="回到顶部"
+      data-icon="up"
+      hidden
+    ></button>
+  </body>
+</html>

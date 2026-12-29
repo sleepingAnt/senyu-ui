@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>自然观察札记 · 森语 UI 示例</title>
+    <link rel="stylesheet" href="nature.css" />
+    <script defer src="nature.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.5 var(--sans);
+        background: var(--paper);
+        color: var(--ink);
+      }
+      header {
+        text-align: center;
+        display: grid;
+        place-items: center;
+        height: clamp(120px, 18vw, 240px);
+        background: radial-gradient(var(--surface), var(--tint));
+      }
+      header h1 {
+        background: radial-gradient(ellipse, #fff8eb 15%, transparent 75%);
+        padding: 5px 20px;
+      }
+      h1 {
+        font: 700 clamp(26px, 5vw, 42px) var(--serif);
+        letter-spacing: 0.08em;
+        text-shadow: 0 1px 9px #fff;
+      }
+      main {
+        max-width: 640px;
+        margin: auto;
+        padding: 18px;
+      }
+      form {
+        background: var(--surface);
+        border: 1px solid var(--edge);
+        border-radius: 20px;
+        padding: clamp(14px, 4vw, 28px);
+      }
+      form > div,
+      .actions,
+      nav {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      nav {
+        margin: 0 0 18px;
+      }
+      nav > * {
+        flex: 1;
+      }
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        padding: 9px;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+      }
+      form > div {
+        padding: 16px 0;
+        border-bottom: 1px dashed var(--edge);
+      }
+      form > .actions {
+        justify-content: center;
+        border: 0;
+        padding-bottom: 0;
+      }
+      .actions n-button {
+        width: min(45%, 145px);
+      }
+      n-radio {
+        gap: 30px;
+      }
+      p {
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+      }
+      @media (max-width: 525px) {
+        form > div:not(.actions) {
+          flex-direction: column;
+          align-items: start;
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><h1>自然观察札记</h1></header>
+    <main>
+      <nav aria-label="主题">
+        <select id="place" aria-label="场景"></select>
+        <select id="season" aria-label="季节">
+          <option value="spring">春</option>
+          <option value="summer">夏</option>
+          <option value="autumn">秋</option>
+          <option value="winter">冬</option>
+        </select>
+      </nav>
+      <form>
+        <div>
+          观察地点<n-input
+            name="place"
+            placeholder="写下你所在的地方"
+            required
+          ></n-input>
+        </div>
+        <div>
+          观察时间<n-radio
+            name="time"
+            options="清晨,午后,黄昏"
+            value="清晨"
+          ></n-radio>
+        </div>
+        <div>
+          空气湿度<n-slider
+            name="humidity"
+            label="空气湿度"
+            value="65"
+            unit="%"
+          ></n-slider>
+        </div>
+        <div>
+          有无微风<n-switch
+            name="breeze"
+            label="微风"
+            on="有"
+            off="无"
+            checked
+          ></n-switch>
+        </div>
+        <div class="actions">
+          <n-button type="submit">记录</n-button
+          ><n-button tone="gold" id="clear-note">重填</n-button>
+        </div>
+      </form>
+      <p id="note" role="status">这份示例只在当前页面生成记录。</p>
+    </main>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.querySelector("form");
+        const note = document.querySelector("#note");
+        for (const [id, h] of Object.entries(Senyu.environments))
+          document.querySelector("#place").add(new Option(h.title, id));
+        const change = () => {
+          const scene = document.querySelector("#place").value;
+          const season = document.querySelector("#season").value;
+          Senyu.setScene(scene, season);
+        };
+        document.querySelector("nav").onchange = change;
+        change();
+        document.querySelector("#clear-note").onclick = () => {
+          form.reset();
+          note.textContent = "这份示例只在当前页面生成记录。";
+        };
+        form.onsubmit = (event) => {
+          event.preventDefault();
+          const observation = new FormData(form);
+          note.textContent = [
+            observation.get("place"),
+            observation.get("time"),
+            "湿度 " + observation.get("humidity") + "%",
+            observation.has("breeze") ? "微风" : "无风",
+          ].join(" · ");
+          Senyu.notify("观察记录已生成");
+        };
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "name": "@senyu/nature-ui",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Procedural botanical Web Components with motion and seasonal habitats",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./nature.css": "./nature.css",
+    "./nature.js": "./nature.js"
+  },
+  "files": [
+    "src",
+    "nature.js",
+    "nature.css",
+    "README.md",
+    "LICENSE",
+    "example.html"
+  ],
+  "sideEffects": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "npm run build && node --test tests/*.test.js",
+    "test:browser": "npm run build && node tests/browser.js",
+    "format": "prettier --write src tests site scripts/*.js *.css *.html package.json",
+    "prepack": "npm run build",
+    "dev": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "release": "npm test && python3 scripts/release.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1",
+    "prettier": "3.6.2"
+  }
+}

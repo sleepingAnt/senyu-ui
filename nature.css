@@ -1,0 +1,1654 @@
+/* 森语 UI core — use with nature.js */
+:root {
+  --ink: #283f2d;
+  --muted: #727565;
+  --bark: #836f54;
+  --fern: #456536;
+  --moss: #62824c;
+  --gold: #af691f;
+  --paper: #faf8ef;
+  --surface: #fffdf7;
+  --edge: #e2dfcf;
+  --tint: #ecf0e0;
+  --glow: #ffffff9c;
+  --depth: #51361117;
+  --serif:
+    Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif CN",
+    SimSun, serif;
+  --sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --spring: cubic-bezier(0.22, 1.55, 0.45, 1);
+  --ease: cubic-bezier(0.19, 0.8, 0.34, 1);
+}
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --ink: #edf1da;
+  --muted: #b7c2ab;
+  --bark: #d9c39f;
+  --fern: #c5dc9a;
+  --moss: #a4c67f;
+  --gold: #ffc777;
+  --paper: #16251f;
+  --surface: #22352b;
+  --edge: #405344;
+  --tint: #354933;
+  --glow: #eaffea0c;
+  --depth: #10211686;
+}
+.nu,
+.nu * {
+  box-sizing: border-box;
+}
+.nu {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.nu) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+:where(.nu) :where(button) {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  touch-action: manipulation;
+}
+.nu button:disabled,
+.nu[disabled] {
+  opacity: 0.48;
+  cursor: default;
+}
+.nu :focus-visible,
+.nu-choice:has(:focus-visible),
+n-slider:has(:focus-visible) {
+  outline: 2px solid var(--moss);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.nu-icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  display: block;
+}
+:where(.nu-art) {
+  user-select: none;
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  object-fit: contain;
+}
+.nu-particle {
+  display: block;
+  z-index: 200;
+  pointer-events: none;
+}
+.nu-light {
+  border-radius: 50%;
+  background: #fff7b0;
+  box-shadow: 0 0 7px 3px #ffcf53a8;
+}
+.nu-notice {
+  position: fixed;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translate(-50%, 6px);
+  padding: 12px 22px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  border-radius: 32px;
+  box-shadow: 0 8px 28px #352d1730;
+  z-index: 130;
+  gap: 10px;
+  pointer-events: none;
+  width: max-content;
+  max-width: 90vw;
+  font-size: 14px;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+dialog .nu-notice {
+  position: absolute;
+  bottom: 18px;
+}
+.nu-notice .nu-art {
+  width: 26px;
+}
+.nu-notice.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.nu-round {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  color: var(--fern);
+  background: var(--tint);
+  border-radius: 50%;
+  font-weight: 500;
+  box-shadow:
+    0 2px 2px var(--depth),
+    inset 0 1px var(--glow);
+  transition:
+    transform 0.28s var(--spring),
+    color 0.24s,
+    background 0.24s;
+}
+.nu-round:hover:enabled {
+  transform: translateY(-2px);
+  background: var(--fern);
+  color: var(--surface);
+}
+.nu-round:active:enabled {
+  transform: scale(0.9);
+}
+.nu-leaf {
+  width: 100%;
+  color: white;
+  isolation: isolate;
+  position: relative;
+  justify-content: center;
+  transform-origin: 20% center;
+  transition: transform 0.48s var(--spring);
+  border-radius: 50%;
+}
+n-button {
+  width: 146px;
+}
+.nu-leaf .nu-art {
+  filter: drop-shadow(1px 5px 4px #5c501633) saturate(0.85);
+  transition:
+    filter 0.36s,
+    transform 0.44s var(--spring);
+}
+.nu-leaf > span:not(.nu-art) {
+  position: absolute;
+  z-index: 1;
+  padding-left: 4%;
+  padding-bottom: 1%;
+  color: #fffef2;
+  font: 600 17px/1.3 var(--sans);
+  letter-spacing: 0.1em;
+  text-shadow:
+    0 1px 3px #462805bf,
+    0 0 7px #50290370;
+}
+.nu-leaf:hover .nu-art {
+  filter: drop-shadow(1px 9px 5px #60461538) saturate(1.08) brightness(1.05);
+}
+.nu-leaf:hover {
+  transform: translateY(-3px) rotate(-4deg);
+}
+.nu-leaf:active .nu-art {
+  transform: scale(0.94, 0.84);
+  transition-duration: 0.1s;
+}
+.nu-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.nu-choice input,
+.nu-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.nu-label {
+  color: var(--muted);
+  font: 14px/20px var(--sans);
+  letter-spacing: 0.03em;
+  transition: color 0.24s;
+}
+.nu-choice:has(:checked) .nu-label {
+  color: var(--fern);
+  font-weight: 500;
+}
+.nu-track {
+  width: 94px;
+  height: 44px;
+  position: relative;
+  filter: drop-shadow(0 4px 3px #5733182e);
+  transition: transform 0.34s var(--spring);
+}
+.nu-track .nu-art {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  object-fit: fill;
+}
+.nu-track .nu-moss {
+  height: 116%;
+  opacity: 0;
+  transition:
+    transform 0.46s var(--spring),
+    opacity 0.25s;
+  transform: scale(0.9, 0.65);
+  transform-origin: center bottom;
+}
+.nu-track .nu-wood {
+  transition: opacity 0.22s;
+  filter: saturate(0.65) brightness(1.2);
+}
+.nu-track .nu-rock {
+  width: 40px;
+  height: 40px;
+  left: 3px;
+  bottom: 2px;
+  transition: transform 0.49s cubic-bezier(0.3, 1.38, 0.49, 1);
+  filter: drop-shadow(0 2px 2px #3a261a96) brightness(1.09) saturate(0.75);
+}
+.nu-choice:hover .nu-track {
+  transform: translateY(-2px);
+}
+.nu-choice:active .nu-track {
+  transform: scale(0.96);
+}
+:checked + .nu-track .nu-rock {
+  transform: translateX(48px) rotate(158deg);
+}
+:checked + .nu-track .nu-moss {
+  opacity: 1;
+  transform: none;
+}
+:checked + .nu-track .nu-wood {
+  opacity: 0;
+}
+n-slider {
+  width: 100%;
+  padding: 0 10px;
+  max-width: 305px;
+}
+.nu-slider {
+  height: 90px;
+  flex: 1;
+  position: relative;
+  margin: 0 10px;
+}
+.nu-slider input {
+  width: calc(100% + 28px);
+  left: -14px;
+  top: 17px;
+  height: 56px;
+  appearance: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.nu-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 44px;
+}
+.nu-slider input::-moz-range-thumb {
+  width: 28px;
+  height: 44px;
+  border: none;
+}
+.nu-slider input:active {
+  cursor: grabbing;
+}
+.nu-rail {
+  position: absolute;
+  top: 50%;
+  left: -3%;
+  right: -3%;
+  height: 10px;
+  transform: translateY(-50%);
+}
+.nu-rail .nu-art {
+  position: absolute;
+  bottom: -2px;
+  height: 33px;
+  object-fit: fill;
+  filter: drop-shadow(0 2px 1px #65361320);
+}
+.nu-rail .nu-art + .nu-art {
+  clip-path: inset(0 calc(100% - var(--value)) 0 0);
+  transform: translateY(-0.2px);
+}
+.nu-thumb {
+  position: absolute;
+  width: 34px;
+  top: 50%;
+  left: var(--value);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #44291338);
+}
+.nu-thumb .nu-art {
+  transition: scale 0.34s var(--spring);
+  filter: saturate(1.28);
+  rotate: var(--turn);
+}
+.nu-slider:has(input:hover) .nu-art:last-of-type:not(.nu-rail *) {
+  scale: 1.12;
+}
+.nu-slider:has(input:active) .nu-thumb .nu-art {
+  scale: 1.22 0.99;
+}
+.nu-thumb output {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font:
+    600 16px/1.3 Georgia,
+    var(--serif);
+  color: var(--fern);
+  white-space: nowrap;
+  filter: none;
+}
+.nu-scale {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  top: calc(50% + 20px);
+  left: -5px;
+  right: -8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.nu-check,
+.nu-flower {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  position: relative;
+}
+.nu-check .nu-art,
+.nu-flower .nu-art {
+  position: absolute;
+  filter: drop-shadow(0 3px 2px #5630072e);
+  transition:
+    transform 0.48s var(--spring),
+    opacity 0.24s,
+    filter 0.32s;
+}
+.nu-check .nu-art:first-child {
+  filter: drop-shadow(0 3px 2px #5e370833) saturate(0.74) brightness(1.06);
+}
+.nu-check .nu-art:nth-child(2) {
+  width: 52%;
+  right: -15%;
+  top: -21%;
+  transform-origin: bottom left;
+  transform: scale(0) rotate(-50deg);
+}
+:checked + .nu-check .nu-art:nth-child(2) {
+  transform: rotate(12deg) scale(1);
+}
+.nu-check .nu-icon {
+  width: 68%;
+  height: 68%;
+  color: #374c20;
+  stroke-width: 3.25;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  filter: drop-shadow(0 1px 1px #fff5ce);
+  transition: stroke-dashoffset 0.34s var(--ease);
+}
+:checked + .nu-check .nu-icon {
+  stroke-dashoffset: 0;
+}
+.nu-choice:hover .nu-check .nu-art:first-child {
+  transform: rotate(-9deg);
+}
+n-radio {
+  gap: clamp(16px, 3.5vw, 54px);
+}
+.nu-flower {
+  width: 54px;
+}
+.nu-flower .nu-art + .nu-art {
+  opacity: 0;
+  transform: rotate(-95deg) scale(0.25);
+}
+.nu-choice:hover .nu-flower .nu-art:first-child {
+  transform: scale(1.08) rotate(20deg);
+}
+:checked + .nu-flower .nu-art:first-child {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.45);
+}
+:checked + .nu-flower .nu-art + .nu-art {
+  opacity: 1;
+  transform: scale(1.12);
+}
+.nu-choice:hover :checked + .nu-flower .nu-art + .nu-art {
+  transform: scale(1.18) rotate(15deg);
+}
+n-rate {
+  flex-direction: column;
+  gap: 14px;
+}
+.nu-rating {
+  display: flex;
+  gap: 8px;
+}
+.nu-rating button {
+  width: 44px;
+  height: 49px;
+}
+.nu-rating .nu-art {
+  height: 100%;
+  filter: saturate(0.1) opacity(0.35);
+  transition:
+    filter 0.25s,
+    transform 0.38s var(--spring);
+}
+.nu-rating .ripe .nu-art {
+  filter: drop-shadow(0 3px 2px #75411629) saturate(0.85);
+}
+.nu-rating button:hover .nu-art {
+  transform: translateY(-5px) rotate(-16deg);
+}
+n-rate output {
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.28em;
+}
+:root[data-motion="off"] :is(.nu, .nu *),
+:root[data-motion="off"] .nu-particle {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nu,
+  .nu * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Continuous controls and form fields */
+.nu [hidden] {
+  display: none !important;
+}
+n-scroll,
+n-progress,
+n-input,
+n-select,
+n-date,
+n-search,
+n-textarea,
+n-collapse,
+n-tree {
+  width: min(100%, 296px);
+}
+.nu-reading {
+  height: 115px;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: none;
+  font: 15px/1.9 var(--serif);
+  padding-right: 16px;
+}
+.nu-reading::-webkit-scrollbar {
+  display: none;
+}
+.nu-reading p {
+  margin: 0 0 8px;
+}
+.nu-stem {
+  width: 34px;
+  position: relative;
+  height: 96px;
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.nu-stem:active {
+  cursor: grabbing;
+}
+.nu-stem .nu-art {
+  position: absolute;
+}
+.nu-stem .nu-art:first-child {
+  width: 125px;
+  height: 28px;
+  object-fit: fill;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg) translateY(-6px);
+}
+.nu-stem .nu-art + .nu-art {
+  top: var(--scroll);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 25px;
+  max-height: 30px;
+  filter: drop-shadow(1px 2px 2px var(--depth));
+}
+.nu-stem:active .nu-art + .nu-art {
+  rotate: -6deg;
+}
+n-progress,
+n-number,
+n-textarea,
+n-badge,
+n-tabs,
+n-crumb,
+n-steps {
+  flex-direction: column;
+}
+n-progress,
+n-number {
+  gap: 17px;
+}
+@keyframes nu-float {
+  to {
+    transform: translateY(-3px) rotate(-12deg);
+  }
+}
+.nu-modify,
+.nu-colony,
+n-tags {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nu-modify {
+  gap: 12px;
+}
+.nu-modify output {
+  min-width: 55px;
+  text-align: center;
+  font:
+    600 19px Georgia,
+    serif;
+  color: var(--fern);
+}
+.nu-colony {
+  height: 42px;
+  max-width: 100%;
+  align-items: end;
+}
+.nu-colony .nu-art {
+  height: 42px;
+  width: 34px;
+  object-position: center bottom;
+  min-width: 0;
+  transform-origin: bottom;
+}
+.nu-colony .nu-art:nth-child(even) {
+  width: 26px;
+  rotate: 10deg;
+}
+.nu-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.nu-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px 12px 54px;
+  appearance: none;
+  outline: none;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--edge), var(--bark) 25%);
+  border-radius: 15px;
+  box-shadow:
+    inset 0 2px 3px var(--depth),
+    0 1px 2px var(--glow);
+  transition:
+    box-shadow 0.25s,
+    border 0.25s;
+}
+.nu-field input::placeholder,
+.nu-field textarea::placeholder {
+  color: var(--muted);
+}
+.nu-field :is(input, select, textarea):focus {
+  box-shadow: 0 0 0 4px var(--tint);
+  border-color: var(--moss);
+}
+.nu-field select,
+n-date input {
+  cursor: pointer;
+}
+.nu-field select,
+n-search input {
+  padding-right: 44px;
+}
+.nu-field .nu-icon {
+  position: absolute;
+  right: 15px;
+  pointer-events: none;
+  color: var(--fern);
+}
+.nu-field .nu-art {
+  position: absolute;
+  width: 31px;
+  height: 36px;
+  left: 12px;
+  transform-origin: bottom center;
+  transition: transform 0.4s var(--spring);
+}
+.nu-field:focus-within .nu-art {
+  transform: translateY(-2px) scale(1.15) rotate(-9deg);
+}
+.nu-field textarea {
+  resize: vertical;
+  min-height: 86px;
+}
+n-textarea .nu-art {
+  top: 8px;
+}
+n-textarea output {
+  font-size: 12px;
+  color: var(--muted);
+  align-self: end;
+  margin: 4px 6px 0;
+}
+n-tags {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+n-tags button:not(.nu-round) {
+  background: var(--tint);
+  border-radius: 22px;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--fern);
+  transition: transform 0.25s var(--spring);
+}
+n-tags .nu-art {
+  width: 20px;
+  height: 22px;
+}
+n-tags button:hover {
+  transform: translateY(-2px);
+}
+n-tags .nu-icon {
+  width: 15px;
+}
+
+/* Navigation, disclosure and groups */
+n-pages {
+  gap: 9px;
+}
+n-pages button:not(.nu-round) {
+  position: relative;
+  isolation: isolate;
+  width: 45px;
+  height: 45px;
+  font:
+    600 18px Georgia,
+    serif;
+  color: #483519;
+}
+n-pages .nu-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: grayscale(0.55) brightness(1.1) drop-shadow(0 2px 2px #57381634);
+  transition: transform 0.3s var(--spring);
+}
+n-pages [aria-current="page"] .nu-art {
+  filter: sepia(0.9) hue-rotate(45deg) saturate(1.5) brightness(0.56)
+    drop-shadow(0 4px 4px #46633352);
+  transform: translateY(-3px);
+}
+n-pages button[aria-current="page"]:not(.nu-round) {
+  color: white;
+}
+n-pages button:hover .nu-art {
+  transform: translateY(-4px);
+}
+.nu-nav {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+}
+.nu-nav button {
+  font-weight: 500;
+  position: relative;
+  white-space: nowrap;
+  flex: 1;
+  transition:
+    background 0.24s,
+    color 0.24s;
+}
+.nu-nav .nu-art {
+  width: 30px;
+  height: 30px;
+  transition: transform 0.35s var(--spring);
+}
+.nu-nav button[aria-pressed="true"] .nu-art,
+.nu-nav button:hover .nu-art {
+  transform: rotate(-9deg) scale(1.14);
+}
+.nu-nav button[aria-pressed="true"] {
+  color: var(--fern);
+  font-weight: 600;
+}
+.nu-nav + output:not(:empty) {
+  font: 15px/1.6 var(--serif);
+  margin-top: 13px;
+  text-align: center;
+  color: var(--muted);
+}
+n-tabs .nu-nav {
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--tint);
+}
+n-tabs .nu-nav button {
+  border-radius: 13px;
+  padding: 8px 11px;
+  gap: 5px;
+  font-size: 14px;
+}
+n-tabs .nu-nav button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 2px 5px var(--depth);
+}
+n-tabs .nu-art {
+  width: 22px;
+  height: 24px;
+}
+n-steps .nu-nav {
+  width: 100%;
+  justify-content: space-between;
+  gap: 26px;
+}
+n-steps {
+  width: 100%;
+}
+n-steps button {
+  flex-direction: column;
+  font-size: 14px;
+}
+n-steps button::before {
+  content: "";
+  position: absolute;
+  right: calc(50% + 24px);
+  width: calc(100% - 16px);
+  top: 17px;
+  border-top: 2px dotted var(--moss);
+}
+n-steps .nu-nav button:first-child::before {
+  content: none;
+}
+n-steps button:not(.past, [aria-pressed="true"]) {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+n-steps .nu-art {
+  width: 35px;
+  height: 35px;
+}
+n-crumb .nu-nav {
+  gap: 24px;
+}
+n-crumb button {
+  height: 48px;
+}
+n-crumb button + button::before {
+  content: "›";
+  color: var(--bark);
+  position: absolute;
+  right: calc(100% + 8px);
+}
+n-crumb .nu-art {
+  height: 20px;
+  width: 20px;
+}
+n-crumb button:not([aria-pressed="true"]) .nu-art {
+  display: none;
+}
+n-crumb button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.nu details {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--paper);
+}
+.nu summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+.nu summary::-webkit-details-marker {
+  display: none;
+}
+.nu summary .nu-art {
+  width: 32px;
+  height: 34px;
+}
+.nu summary .nu-icon {
+  margin-left: auto;
+  transition: transform 0.26s;
+}
+.nu details[open] summary .nu-icon {
+  transform: rotate(180deg);
+}
+.nu details > div {
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 8px;
+  color: var(--muted);
+}
+n-tree summary .nu-icon {
+  margin: 0;
+  transform: rotate(-90deg);
+}
+n-tree details[open] summary .nu-icon {
+  transform: rotate(0);
+}
+n-tree details > div {
+  border-left: 1px dashed var(--moss);
+  padding-left: 12px;
+  margin-left: 12px;
+}
+n-tree button {
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+n-tree button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--fern);
+  font-weight: bold;
+}
+n-tree button .nu-art {
+  width: 20px;
+  height: 22px;
+}
+n-carousel {
+  gap: 36px;
+}
+n-carousel figure {
+  margin: 0;
+  width: 100px;
+  cursor: grab;
+  touch-action: pan-y;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+n-carousel .nu-art {
+  height: 78px;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 4px 3px var(--depth));
+  animation: nu-float 2s alternate infinite ease-in-out;
+}
+n-badge {
+  gap: 12px;
+}
+n-badge button {
+  position: relative;
+}
+n-badge .nu-art {
+  width: 58px;
+  height: 60px;
+  transition: transform 0.26s var(--spring);
+}
+n-badge button:hover .nu-art {
+  transform: scale(1.08);
+}
+n-badge b {
+  position: absolute;
+  top: -6px;
+  right: -11px;
+  background: radial-gradient(circle at 36% 22%, #ffb67a, #c4381f 40%, #99241c);
+  color: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px var(--depth);
+  font: 600 13px/24px var(--sans);
+  min-width: 24px;
+}
+n-badge output {
+  font-size: 14px;
+  color: var(--muted);
+}
+.nu-opener {
+  min-height: 48px;
+  gap: 10px;
+  padding: 6px 19px;
+  border-radius: 25px;
+  background: var(--tint);
+  color: var(--fern);
+  border: 1px solid var(--edge);
+  box-shadow: 0 2px 4px var(--depth);
+  transition: transform 0.35s var(--spring);
+}
+.nu-opener > .nu-art {
+  width: 30px;
+  height: 32px;
+  transition: transform 0.34s var(--spring);
+}
+.nu-opener:hover {
+  transform: translateY(-2px);
+}
+.nu-opener:hover > .nu-art {
+  transform: rotate(-10deg) scale(1.14);
+}
+.nu-opener:active {
+  transform: scale(0.96);
+}
+.nu-float {
+  position: absolute;
+  z-index: 7;
+  box-shadow: 0 5px 16px #34281026;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 6px;
+  min-width: 100%;
+  top: calc(100% + 6px);
+}
+.nu-float button {
+  display: block;
+  min-height: 38px;
+  text-align: left;
+  width: 100%;
+  border-radius: 9px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.nu-float button:hover {
+  background: var(--tint);
+}
+n-tooltip .nu-float {
+  top: auto;
+  bottom: calc(100% + 10px);
+  padding: 10px 14px;
+  width: max-content;
+  max-width: 240px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 14px;
+  text-align: center;
+}
+n-tooltip .nu-float::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  bottom: -5px;
+  left: calc(50% - 6px);
+  rotate: 45deg;
+}
+.nu-overlay {
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 0;
+  width: min(380px, 90vw);
+  box-shadow: 0 20px 50px #14281236;
+}
+.nu-overlay::backdrop,
+#details::backdrop {
+  background: rgba(20, 32, 23, 0.4);
+  backdrop-filter: blur(5px);
+}
+.nu-overlay-body {
+  position: relative;
+  padding: 34px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.nu-overlay-body > .nu-art {
+  width: 76px;
+  height: 80px;
+}
+.nu-overlay-body h3 {
+  font: 700 23px var(--serif);
+  margin: 0;
+}
+.nu-overlay-body > div {
+  color: var(--muted);
+  line-height: 1.9;
+}
+.nu-overlay .nu-round {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.nu-overlay[open] {
+  animation: nu-show 0.32s var(--ease);
+}
+n-drawer dialog.nu-overlay {
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-radius: 22px 0 0 22px;
+  animation-name: nu-slide;
+}
+n-drawer .nu-overlay-body {
+  align-items: start;
+}
+@keyframes nu-show {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+}
+@keyframes nu-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+n-loading button,
+n-skeleton button {
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+}
+.nu-busy,
+.nu-complete,
+.nu-again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.nu-busy,
+.nu-complete {
+  height: 58px;
+}
+.nu-busy .nu-art,
+.nu-complete .nu-art {
+  width: 54px;
+  height: 54px;
+}
+
+@keyframes nu-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.nu-again {
+  font-size: 13px;
+  color: var(--muted);
+}
+n-skeleton .nu-busy {
+  width: 214px;
+  flex-direction: column;
+  align-items: start;
+}
+n-skeleton .nu-busy i {
+  height: 12px;
+  border-radius: 5px 15px;
+  width: 100%;
+  background: linear-gradient(
+    115deg,
+    var(--tint) 20%,
+    var(--edge) 48%,
+    var(--tint) 76%
+  );
+  background-size: 210% 100%;
+  animation: nu-shine 1.6s infinite;
+}
+n-skeleton .nu-busy i:first-child {
+  width: 72%;
+}
+n-skeleton .nu-busy i:last-child {
+  width: 52%;
+}
+@keyframes nu-shine {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Biome palette and variations in growth, blossom, fruit and frost */
+:root[data-scene="rain"] {
+  --ink: #163f35;
+  --muted: #556f61;
+  --bark: #866947;
+  --fern: #256556;
+  --moss: #3a8374;
+  --paper: #f1f6ed;
+  --surface: #fcfdf6;
+  --edge: #d8e1ce;
+  --tint: #e0efe1;
+}
+:root[data-scene="sand"] {
+  --ink: #543420;
+  --muted: #7e604a;
+  --bark: #884921;
+  --fern: #96502d;
+  --moss: #af6232;
+  --paper: #fff3df;
+  --surface: #fffaf0;
+  --edge: #ebd9c0;
+  --tint: #fae7cc;
+}
+:root[data-tone="leaf"]:not([data-scene="sand"]) {
+  --fern: #236343;
+  --moss: #468453;
+  --tint: #deeeda;
+}
+:root:is([data-tone="gold"], [data-tone="copper"]) {
+  --ink: #542d1b;
+  --fern: #9a4725;
+  --moss: #ac622a;
+  --paper: #fdf3e5;
+  --surface: #fffbf2;
+  --edge: #eadac3;
+  --tint: #f5e4ce;
+  --muted: #805f4a;
+}
+:root[data-tone="ice"] {
+  --ink: #273e4b;
+  --fern: #365f71;
+  --moss: #4f7585;
+  --paper: #eff4f6;
+  --surface: #fcfdfd;
+  --edge: #d6e0e3;
+  --tint: #dfedef;
+  --muted: #586c73;
+}
+:root:is([data-tone="jade"], [data-tone="teal"]) {
+  --fern: #226965;
+  --ink: #204940;
+  --tint: #d6ebe6;
+}
+:root[data-scene="sand"][data-tone="teal"] {
+  --fern: #685762;
+  --ink: #49393a;
+  --tint: #e8e6e1;
+}
+:root[data-theme="night"][data-scene] {
+  --ink: #edf1da;
+  --muted: #b7c2ab;
+  --bark: #d9c39f;
+  --fern: #c5dc9a;
+  --moss: #a4c67f;
+  --paper: #16251f;
+  --surface: #22352b;
+  --edge: #405344;
+  --tint: #354933;
+}
+:root[data-theme="night"][data-scene="rain"] {
+  --fern: #a6e2ce;
+  --tint: #244c44;
+  --paper: #112725;
+  --surface: #1c3733;
+}
+:root[data-theme="night"]:is(
+    [data-scene="sand"],
+    :is([data-tone="gold"], [data-tone="copper"])
+  ) {
+  --ink: #fff2dc;
+  --muted: #d4b99e;
+  --fern: #ffcb90;
+  --moss: #dc9f65;
+  --paper: #291e19;
+  --surface: #3a2b22;
+  --edge: #5d4739;
+  --tint: #533b28;
+}
+:root[data-theme="night"][data-tone="ice"] {
+  --ink: #eff9ff;
+  --muted: #c2d4d9;
+  --fern: #b5dbf1;
+  --moss: #a2c9d3;
+  --paper: #14222c;
+  --surface: #1e303c;
+  --edge: #374854;
+  --tint: #2f4a58;
+}
+.nu-leaf .nu-art.nu-accent {
+  position: absolute;
+  left: 9%;
+  top: 9%;
+  width: 18%;
+  height: 42%;
+  object-fit: contain;
+  transform-origin: bottom;
+  transition: transform 0.44s var(--spring);
+  filter: drop-shadow(0 2px 1px #57361a4f);
+}
+.nu-leaf:hover .nu-art.nu-accent {
+  transform: rotate(-18deg) scale(1.13);
+}
+.nu-rail .nu-tip {
+  position: absolute;
+  left: 3%;
+  bottom: 4px;
+  width: 31px;
+  height: 30px;
+  object-fit: contain;
+  clip-path: none;
+  transform: none;
+}
+.nu-rail .nu-tip[data-nature="accent"] {
+  clip-path: none;
+}
+:root:not([data-scene]) :is(.nu-tip, .nu-accent),
+[data-scene="forest"] .nu-accent,
+[data-scene="forest"] .nu-tip {
+  display: none;
+}
+.nu-leaf .nu-art:first-child {
+  aspect-ratio: 2.3;
+  object-fit: fill;
+}
+:is([data-tone="gold"], [data-tone="copper"]) .nu-track .nu-moss,
+[data-tone="ice"] .nu-track .nu-moss {
+  height: 102%;
+}
+[data-scene="sand"] .nu-check .nu-icon,
+[data-tone="ice"] .nu-check .nu-icon {
+  color: white;
+  filter: drop-shadow(0 1px 2px #402d18);
+}
+.nu-thumb {
+  filter: none;
+}
+.nu-thumb .nu-art {
+  filter: drop-shadow(0 3px 2px #44291338) saturate(1.28);
+}
+n-tags.nu button:not(.nu-round) {
+  white-space: nowrap;
+  gap: 4px;
+  padding: 8px;
+}
+n-tree.nu summary .nu-icon {
+  margin: 0;
+}
+n-tree.nu button {
+  white-space: nowrap;
+  padding: 6px;
+  gap: 4px;
+}
+n-tree.nu details > div {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: 7px;
+  padding-left: 6px;
+}
+.nu n-tree button .nu-art,
+n-tree.nu button .nu-art {
+  flex-shrink: 0;
+}
+n-tags .nu-art {
+  flex-shrink: 0;
+}
+@media (max-width: 520px) {
+  .nu-field :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  n-radio {
+    gap: clamp(20px, 9vw, 43px);
+  }
+  .nu-rating {
+    gap: 5px;
+  }
+  n-tabs .nu-nav {
+    gap: 0;
+  }
+  n-tabs.nu .nu-nav button {
+    padding: 9px 8px;
+  }
+  n-pages {
+    gap: 4px;
+  }
+}
+
+.nu-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nu-icon {
+  flex-shrink: 0;
+}
+.nu-art {
+  line-height: 0;
+  aspect-ratio: 1;
+}
+.nu-notice .nu-art,
+.nu-round .nu-art,
+.nu-field .nu-art {
+  flex: none;
+}
+.nu-leaf > .nu-art:first-child {
+  aspect-ratio: 2.4;
+}
+.nu-leaf > span:last-child {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.nu-track .nu-moss {
+  height: 100%;
+}
+.nu-track .nu-rock {
+  filter: drop-shadow(0 3px 2px #34161370);
+  transform: rotate(-90deg);
+}
+:checked + .nu-track .nu-rock {
+  transform: translateX(48px) rotate(90deg);
+}
+.nu-rail > .nu-art {
+  aspect-ratio: auto;
+  height: 44px;
+  bottom: -6px;
+}
+.nu-rail > .nu-art > svg,
+.nu-stem > .nu-art:first-child > svg {
+  width: 100%;
+  height: 100%;
+}
+.nu-rail .nu-tip {
+  display: none;
+}
+.nu-check .nu-icon {
+  position: relative;
+}
+.nu-stem > .nu-art:first-child {
+  height: 20px;
+}
+.nu-native {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+}
+.nu-route {
+  height: 55px;
+  position: relative;
+  width: calc(100% - 48px);
+}
+.nu-route > .nu-art {
+  position: absolute;
+  bottom: -5px;
+  left: -4%;
+  width: 108%;
+  height: 46px;
+  aspect-ratio: auto;
+}
+.nu-route > .nu-art + .nu-art {
+  clip-path: inset(0 calc(100% - var(--level)) 0 0);
+}
+.nu-route b {
+  position: absolute;
+  left: var(--level);
+  bottom: -6px;
+  translate: -50%;
+  width: 3px;
+  height: 12px;
+  background: var(--fern);
+  outline: 1px solid var(--surface);
+  border-radius: 2px;
+}
+.nu-walker {
+  position: absolute;
+  width: 64px;
+  height: 54px;
+  bottom: 6px;
+  translate: -50%;
+  overflow: visible;
+}
+.nu-modify {
+  gap: 9px;
+}
+.nu-modify .nu-round {
+  font-size: 21px;
+  width: 36px;
+  height: 36px;
+}
+.nu-modify .nu-run {
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  margin-left: 4px;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 0 13px;
+}
+.nu-modify .nu-run:hover {
+  background: var(--tint);
+}
+n-progress[status="error"] output {
+  color: #b24320;
+}
+n-progress[status="indeterminate"] .nu-route b,
+n-progress[status="indeterminate"] .nu-route > .nu-art + .nu-art {
+  display: none;
+}
+.nu-swarm {
+  display: block;
+  position: relative;
+  width: 76px;
+  height: 58px;
+}
+.nu-swarm i {
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 7px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7e9929;
+  box-shadow: 0 0 6px 3px #fff175;
+  animation: glimmer 2.2s infinite alternate ease-in-out;
+}
+.nu-swarm i:nth-child(3) {
+  top: 35%;
+  left: 56%;
+  animation-delay: -1s;
+}
+.nu-swarm i:last-child {
+  top: 4%;
+  left: 88%;
+  animation-delay: -0.5s;
+}
+@keyframes glimmer {
+  from {
+    opacity: 0.25;
+    translate: -5px 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 6px -8px;
+    box-shadow: 0 0 13px 5px #ffe550;
+  }
+}
+.nu-wing {
+  transform-origin: 0 0;
+  animation: flap 2.1s ease-in-out infinite alternate;
+}
+@keyframes flap {
+  0%,
+  72% {
+    transform: scaleX(1);
+  }
+  85% {
+    transform: scaleX(0.48);
+  }
+  100% {
+    transform: scaleX(0.95);
+  }
+}
+.nu-check .nu-art,
+.nu-flower .nu-art {
+  height: auto;
+}
+.nu-choice:hover .nu-check .nu-art:first-child {
+  transform: rotate(-7deg);
+}
+.nu-art svg {
+  pointer-events: none;
+}
+n-steps .nu-nav button {
+  min-width: 0;
+}
+n-steps .nu-nav {
+  gap: 15px;
+}
+n-steps .nu-nav button::before {
+  width: calc(100% - 31px);
+}
+.nu-pond {
+  position: absolute;
+  width: 100%;
+  height: 15px;
+  top: calc(50% - 7px);
+  background: linear-gradient(180deg, #83bbb9, #cff1e5 45%, #64a69e);
+  border-radius: 80% 30%;
+  box-shadow: inset 0 2px 2px #27535722;
+}
+.nu-pond i {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 4px;
+  border: 1px solid #f6fffd;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.nu-strider {
+  position: absolute;
+  width: 62px;
+  top: 50%;
+  left: var(--value);
+  translate: -50% -50%;
+  overflow: visible;
+}
+.nu-strider g {
+  transform-origin: 32px 20px;
+}
+.nu-slider:has(.nu-pond) output {
+  bottom: calc(100% + 12px);
+}
+n-slider[water] .nu-thumb {
+  height: 28px;
+}
+.nu-overlay-body .nu-art {
+  flex: none;
+}
+@media (pointer: coarse) {
+  .nu-modify .nu-round,
+  .nu-round,
+  .nu-modify .nu-run {
+    min-height: 44px;
+  }
+  .nu-modify .nu-round,
+  .nu-round {
+    width: 44px;
+  }
+}
+
+.nu[hidden] {
+  display: none !important;
+}
+.nu-route.complete b {
+  background: var(--fern);
+  width: 19px;
+  height: 19px;
+  bottom: -9px;
+  border-radius: 50%;
+  color: var(--surface);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.nu-route.complete b:before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  transform: translateY(-1px) rotate(-45deg);
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+}
+n-progress[status="indeterminate"] .nu-walker {
+  animation: nu-forage 1.4s ease infinite alternate;
+}
+n-progress:is([status="error"], [status="paused"], [status="indeterminate"])
+  .nu-modify
+  button {
+  display: none;
+}
+n-progress[status="error"] output {
+  color: var(--bark);
+}
+@keyframes nu-forage {
+  to {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+}
+:root[data-motion="off"] .nu * {
+  animation: none !important;
+  transition: none !important;
+}
+.nu-shell,
+.nu-membrane {
+  transform-origin: 0 0;
+}
+.nu-swarm i {
+  background: radial-gradient(
+    ellipse at 50% 83%,
+    #efff80 15%,
+    #87bf21 39%,
+    #443927 56%
+  );
+  width: 6px;
+  height: 10px;
+}
+.nu-swarm i:before,
+.nu-swarm i:after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 4px;
+  background: #8d947acc;
+  transform: rotate(-41deg);
+  border-radius: 70%;
+}
+.nu-swarm i:after {
+  left: 3px;
+  transform: rotate(41deg);
+}

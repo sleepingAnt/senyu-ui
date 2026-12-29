@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>负重行走 · 切叶蚁步态观察</title>
+<style>
+  *{box-sizing:border-box}
+  :root{font-family:"PingFang SC","Microsoft Yahei",sans-serif;background:#f1efe6;color:#273627}
+  body{margin:0 auto;max-width:1080px;padding:36px 28px}
+  header,.title,.tools,.choice,.ruler,.scale,.key{display:flex;align-items:center;gap:12px}
+  header,.title,.tools,.scale{justify-content:space-between}
+  header{font-size:13px;letter-spacing:.1em;border-bottom:1px solid #d2d2c1;padding-bottom:16px;color:#495936}
+  h1{font:700 clamp(27px,4vw,44px) "Songti SC",serif;margin:.55em 0 .18em;letter-spacing:.06em}
+  em{font:italic 18px Georgia;color:#725132}
+  .title{align-items:baseline;flex-wrap:wrap;gap:0}
+  p{margin:0;line-height:1.85;color:#535b4d;font-size:15px}
+  figure{margin:21px 0;background:#fffdf6;border-radius:12px;border:1px solid #d8d7c6;box-shadow:0 4px 15px #5241260d;overflow:hidden}
+  #plate{display:block;width:100%}
+  .controls{padding:21px 25px}
+  button,input{cursor:pointer;accent-color:#385935}
+  button{background:none;color:#465036;font:inherit;font-size:14px;border:none;border-radius:7px;padding:10px 15px;white-space:nowrap}
+  button:hover{background:#dedecb}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b36929;outline-offset:2px}
+  .choice{background:#f1f0e6;padding:3px;gap:2px;border-radius:9px;flex-wrap:nowrap}
+  button[aria-pressed=true],#play{color:white;background:#34573f;box-shadow:0 2px 3px #4c392222}
+  #play{width:103px;height:44px;letter-spacing:.08em}
+  .tools{gap:10px;flex-wrap:wrap}
+  .ruler{gap:16px;margin-top:19px;font-size:14px}
+  input[type=range]{flex:1;min-width:0}
+  output{width:4em;text-align:right;font-variant-numeric:tabular-nums}
+  .scale{gap:10px;flex-wrap:wrap;font-size:13px;color:#52604b;margin-top:12px}
+  .key i{height:10px;width:10px;border-radius:50%;display:inline-block;margin-right:-6px}
+  .down{background:#107c73}.up{border:2px solid #c9692b}
+  .note{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px}
+  strong{display:block;color:#39462f;margin-bottom:5px}
+  footer{border-top:1px solid #d4d6c5;margin-top:22px;padding-top:14px;line-height:1.8;font-size:13px;color:#62634f}
+  a{color:#365a48;text-underline-offset:4px}
+  @media(max-width:810px){.tools{justify-content:flex-start}.controls{padding:15px}button{padding:10px 12px}.note{grid-template-columns:1fr;gap:15px}}
+  @media(max-width:620px){body{padding:16px 12px}.title{flex-direction:column;gap:3px}p{font-size:14px}em{font-size:16px}
+  #plate{width:132%;margin:0 -16%}.controls{padding:12px}.tools{display:grid;grid-template-columns:auto 1fr;gap:10px 5px}
+    #play{width:auto}.choice button{flex:1;padding:10px 5px;font-size:13px}.ruler{margin-top:13px;gap:9px}
+    .tools{grid-template-columns:2fr 3fr}
+  .key{gap:10px}.scale{font-size:12px}.scale label{display:flex;align-items:center;gap:2px}header{font-size:11px}}
+</style>
+<header><b>森语　/　自然运动观察</b><span>01　膜翅目 · 蚁科</span></header>
+<main>
+  <div class="title"><h1>切叶蚁如何负重行走</h1><em>Atta vollenweideri</em></div>
+  <p>试着换成长草叶，再切到上坡。留意大颚衔住的叶片角度，以及哪些脚还踩着枝面。</p>
+  <figure>
+    <svg id="plate" viewBox="0 0 1100 460" role="img" aria-labelledby="antTitle antDesc">
+      <title id="antTitle">切草蚁搬运草叶的侧视步态示意</title>
+      <desc id="antDesc">六足分两组交替迈步。深绿色实心点表示接地，橙色空心点表示抬足。长草叶示意更长的接地时间。</desc>
+      <defs>
+        <linearGradient id="sky" x2="0.18" y2="1"><stop stop-color="#fffdf7"/><stop offset=".72" stop-color="#f6f5e6"/><stop offset="1" stop-color="#e0e4be"/></linearGradient>
+        <linearGradient id="bark" x2="0" y2="1"><stop stop-color="#c79b61"/><stop offset=".14" stop-color="#9f7042"/><stop offset=".5" stop-color="#674129"/><stop offset="1" stop-color="#422817"/></linearGradient>
+        <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#b0c63c"/><stop offset=".37" stop-color="#70991c"/><stop offset=".53" stop-color="#9cb530"/><stop offset=".59" stop-color="#4f801f"/><stop offset="1" stop-color="#2e5217"/></linearGradient>
+        <radialGradient id="chestnut" cx=".38" cy=".21" r=".84"><stop stop-color="#f1ac51"/><stop offset=".25" stop-color="#c06025"/><stop offset=".58" stop-color="#8c3617"/><stop offset=".85" stop-color="#4a1d10"/><stop offset="1" stop-color="#28130e"/></radialGradient>
+        <radialGradient id="abdomen" cx=".36" cy=".27" r=".73"><stop stop-color="#bf7140"/><stop offset=".35" stop-color="#77311e"/><stop offset=".85" stop-color="#34170f"/><stop offset="1" stop-color="#231710"/></radialGradient>
+        <radialGradient id="eye" cx=".32" cy=".28"><stop stop-color="#ffd696"/><stop offset=".24" stop-color="#815036"/><stop offset="1" stop-color="#140f0c"/></radialGradient>
+        <linearGradient id="moss" x2=".4" y2="1"><stop stop-color="#a4af42"/><stop offset="1" stop-color="#364515"/></linearGradient>
+        <g id="branch"></g>
+        <clipPath id="leafClip"><path id="bladeOutline"/></clipPath>
+      </defs>
+      <rect width="1100" height="460" fill="url(#sky)"/>
+      <g id="haze"></g>
+      <g id="slope" transform="translate(550 378)">
+        <g id="ground"><use href="#branch" x="-720"/><use href="#branch"/><use href="#branch" x="720"/></g>
+        <g id="shadow" fill="#2e170c" opacity=".27"></g>
+        <g id="insect" stroke-linecap="round" stroke-linejoin="round">
+          <g id="far"></g>
+          <g id="body" stroke="#452011" stroke-width="1.5">
+            <g id="gaster">
+              <path d="M-59 -121 Q-86 -156 -128 -148 C-163 -143 -182 -115 -178 -96 Q-182 -87 -174 -82 C-150 -47 -91 -47 -62 -82 Q-48 -98 -59 -121Z" fill="url(#abdomen)"/>
+              <path d="M-99 -145 Q-135 -116 -106 -59 M-128 -147 Q-159 -111 -134 -61 M-153 -136 Q-174 -103 -155 -70" stroke="#4a2014" stroke-width="3.5" fill="none"/>
+              <path d="M-102 -145 Q-138 -116 -109 -59 M-131 -146 Q-162 -111 -137 -62 M-156 -133 Q-177 -103 -158 -71" stroke="#e9a361" stroke-width="1.3" opacity=".65" fill="none"/>
+              <path d="M-158 -128 Q-133 -151 -98 -141 M-85 -135 Q-70 -128 -67 -121" stroke="#ffce95" opacity=".5" stroke-width="3" fill="none"/>
+              <path d="M-103 -67 Q-78 -75 -64 -92" stroke="#d67535" fill="none" opacity=".6"/>
+              <g id="hairs"></g>
+            </g>
+            <path d="M-71 -119 Q-54 -134 -43 -123 L-33 -118 L-39 -100 Q-55 -99 -68 -106Z" fill="url(#chestnut)"/>
+            <path d="M-48 -114 Q-44 -136 -31 -133 L-18 -115 L-16 -98 Q-38 -98 -48 -114" fill="url(#chestnut)"/>
+            <path d="M-35 -133 L-50 -159 L-23 -145 Q-15 -159 -7 -154 L-9 -168 L8 -154 Q23 -163 31 -153 L33 -165 L43 -148 Q51 -146 57 -134 L72 -129 L69 -108 L45 -106 Q30 -85 4 -95 L-16 -96 Q-29 -100 -35 -133Z" fill="url(#chestnut)"/>
+            <path d="M-29 -138 Q-16 -148 -14 -118 M6 -152 Q20 -145 12 -121 M35 -149 Q48 -140 41 -119 M-19 -132 L-27 -149 L-5 -130 M10 -130 L7 -147 L28 -132" fill="none" stroke="#60280e" stroke-width="2"/>
+            <path d="M-21 -143 L-10 -150 M3 -147 Q14 -158 28 -149 M33 -144 L47 -137" stroke="#ffcb76" fill="none" stroke-width="2.1"/>
+            <g id="head">
+              <g id="blade"><use href="#bladeOutline" fill="url(#grass)" stroke="#50621d"/><g id="veins" clip-path="url(#leafClip)"></g></g>
+              <path id="feelFar" fill="none" stroke="#834a20" stroke-width="2.4"/>
+              <path d="M53 -126 Q46 -155 68 -169 Q85 -180 106 -168 Q137 -152 142 -123 Q144 -106 128 -93 L117 -91 C98 -84 65 -93 53 -126Z" fill="url(#chestnut)"/>
+              <path d="M125 -98 Q153 -91 169 -127 L158 -125 L153 -116 L151 -120 L140 -109 L138 -113Z" fill="#421f11"/>
+              <path d="M126 -111 Q143 -142 165 -127 L154 -126 L153 -121 L146 -119 L145 -115 L136 -105Z" fill="url(#chestnut)"/>
+              <path d="M64 -157 Q78 -176 102 -166 M116 -154 Q135 -140 137 -127" stroke="#ffbb63" stroke-width="3" opacity=".65" fill="none"/>
+              <path d="M67 -147 Q90 -166 109 -155 M68 -142 Q90 -161 108 -150 M84 -103 Q102 -96 118 -103" fill="none" stroke="#612507" stroke-width="1.1" opacity=".65"/>
+              <ellipse cx="102" cy="-131" rx="11" ry="9" fill="url(#eye)" stroke="#5c240c" stroke-width="2.2" transform="rotate(25 102 -131)"/>
+              <ellipse cx="99" cy="-134" rx="2.6" ry="1.8" fill="#fff7d5" stroke="none"/>
+              <path id="feelNear" fill="none" stroke="#491f0e" stroke-width="3"/>
+              <path id="feelBands" fill="none" stroke="#c47136" stroke-width="2.1" stroke-dasharray="4 3"/>
+              <ellipse cx="121" cy="-132" rx="3" ry="4" fill="#713114"/>
+              <g id="bristles"></g>
+            </g>
+          </g>
+          <g id="near"></g><g id="points"></g>
+        </g>
+      </g>
+    </svg>
+    <figcaption class="controls">
+      <div class="tools">
+        <button id="play" type="button">暂停</button>
+        <div class="choice" role="group" aria-label="慢放速度" id="speed">
+          <button data-n=".25">¼ 倍速</button><button data-n="1" aria-pressed="true">常速</button>
+        </div>
+        <div class="choice" role="group" aria-label="负载" id="load">
+          <button data-n="0" aria-pressed="true">短叶</button><button data-n="1">长叶</button>
+        </div>
+        <div class="choice" role="group" aria-label="坡度" id="terrain">
+          <button data-n="-1">下坡</button><button data-n="0" aria-pressed="true">平地</button><button data-n="1">上坡</button>
+        </div>
+      </div>
+      <div class="ruler"><label for="phase">步态周期</label><input type="range" id="phase" min="0" max="1000" step="1" value="0"><output for="phase" id="phaseLabel">0%</output></div>
+      <div class="scale">
+        <div class="key"><i class="down"></i> 支撑 <i class="up"></i> 摆动 <span id="count"></span></div>
+        <label><input type="checkbox" id="mark" checked> 显示足端</label><span>拖动时间轴可逐帧观察</span>
+      </div>
+    </figcaption>
+  </figure>
+  <section class="note">
+    <p><strong>01　为什么慢下来</strong>搬运长草叶时，足部支撑时间的重叠会增加。把画面调到四分之一速，盯住一个实心点。落地时它应当和下方的树皮纹路一起移动。</p>
+    <p><strong>02　为什么抬高草叶</strong>研究观察到，工蚁上坡时会把草叶举得更陡，下坡时则放低。这里把大颚作为连接点，草叶和头部一起调整。</p>
+  </section>
+  <footer>这是一幅以切草蚁为参照的二维步态示意。速度、角度、枝面与关节比例用于观察，未按实验数据标定。图中简化了后足拖地现象。步态周期只描述一次迈步。<br>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3534694/">负重稳定性研究</a>　·　<a href="https://pubmed.ncbi.nlm.nih.gov/20473675/">负载角度研究</a>　·　<a href="index.html">生境调研全文</a>
+  </footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const tau=2*Math.PI;
+const svg=(parent,tag,attributes={})=>{
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attributes)) node.setAttribute(k,v);
+  parent.appendChild(node);
+  return node;
+};
+const line=(parent,d,stroke,width,opacity=1)=>svg(parent,'path',{d,stroke,'stroke-width':width,opacity,fill:'none','stroke-linecap':'round'});
+const move=(el,tx,ty,angle=0)=>el.setAttribute('transform','translate('+tx+' '+ty+') rotate('+angle+')');
+const point=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+let seed=184;
+function r(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function drawHabitat(){
+  const scene=$('haze'), branch=$('branch');
+  for(let i=0;i<35;i++){
+    const x=r()*1100;
+    svg(scene,'circle',{cx:x,cy:r()*350,r:1+r()**4*58,fill:r()<.6?'#fff':'#bac57d',opacity:.045+r()*.14});
+  }
+  // A single repeat is six full strides. Lines only cross the seam at their endpoints.
+  svg(branch,'rect',{x:0,y:0,width:720.3,height:170,fill:'url(#bark)'});
+  for(let j=0;j<17;j++){
+    const y=j*7+2;
+    let d='M0 '+y;
+    for(let i=0;i<9;i++)d+=' q40 '+(16*r()-8)+' 80 0';
+    line(branch,d,j%3?'#392515':'#fed798',r()*2+1,.3);
+  }
+  for(let j=0;j<295;j++){
+    const x=r()*685+5,y=r()*95+1,w=2+r()*30;
+    line(branch,`M${x} ${y}q${w*.45} ${r()*8-4} ${w} 0`,r()<.48?'#29170b':'#ffe5a5',.5+r()*3,.12+r()*.39);
+  }
+  for(const [x,y] of [[82,26],[332,53],[512,16],[653,44]]){
+    for(let i=0;i<5;i++)svg(branch,'ellipse',{cx:x,cy:y,rx:5+i*5,ry:2+i*1.7,fill:i===0?'#482916':'none',stroke:i%2?'#623518':'#b3824b','stroke-width':1.6});
+  }
+  for(const root of [20,230,461,645]){
+    for(let i=0;i<30;i++){
+      const x=root+r()*52,y=r()*8;
+      svg(branch,'ellipse',{cx:x,cy:y,rx:1+r()*4,ry:r()*4+2,fill:'url(#moss)'});
+      if(i%3===0)line(branch,`M${x} ${y}q-3 -5 3 -${5+r()*10}`,'#7c812e',1.6);
+    }
+  }
+  for(let i=0;i<24;i++){
+    const a=i/24*2.7+.2;
+    const x=-120-57*Math.cos(a),y=-102-47*Math.sin(a);
+    line($('hairs'),`M${x} ${y}l-4 -${2+r()*6}`,'#492615',.7,.65);
+  }
+  for(let i=0;i<22;i++){
+    const x=115+r()*21,y=-99+r()*7-(x-115)*.45;
+    line($('bristles'),`M${x} ${y}l${4+r()*8} ${2+r()*7}`,'#6b3115',.75,.7);
+  }
+  // Leaf-local origin is held at the mandibles even as the head pitches.
+  $('bladeOutline').setAttribute('d','M0 0 Q-155 15 -362 2 L-357 -2 L-364 -6 L-360 -8 L-365 -15 Q-226 -37 -22 -8 Z');
+  for(let j=0;j<24;j++){
+    const t=j/24;
+    line($('veins'),`M-370 ${-15+17*t} Q-220 ${-44+62*t} -2 ${-6+7*t}`,j%4?'#f6fc8a':'#183e07',r()*.9+.5,j%4?.28:.46);
+  }
+  line($('veins'),'M-361 -7 Q-201 -12 -6 -3','#eff788',2,.76);
+}
+drawHabitat();
+const stride=120;
+const legs=[];
+for(const far of [true,false]){
+  for(let i=0;i<3;i++){
+    const group=svg($(far?'far':'near'),'g');
+    const coxa=line(group,'','#4b230e',8);
+    const shin=line(group,'','#492110',5);
+    const rim=line(group,'',far?'#875330':'#c27533',2);
+    const thigh=line(group,'',far?'#482813':'#59210e',9);
+    const shine=line(group,'',far?'#744328':'#ac4a17',5);
+    const edge=line(group,'',far?'#90603a':'#f7b661',1.2);
+    const joint=svg(group,'circle',{r:4.4,fill:far?'#512e16':'#7e371b',stroke:'#462111'});
+    const ankle=line(group,'','#45200d',2.8);
+    const dot=svg($('points'),'circle',{r:5.6,'stroke-width':2.5});
+    const shadow=svg($('shadow'),'ellipse',{rx:15,ry:2.5});
+    legs.push({i,far,coxa,shin,rim,thigh,shine,edge,joint,ankle,dot,shadow});
+  }
+}
+// The hip and target foot determine the knee through a two-link inverse kinematic solution.
+function placeLeg(leg,phase,duty,bob){
+  const {i,far}=leg;
+  const u=(phase+(i===1?.5:0)+(far?.5:0)+i*.016)%1;
+  const on=u<duty,v=(u-duty)/(1-duty);
+  const dx=on ? stride*(duty/2-u) : stride*duty*(-.5+v*v*(3-2*v));
+  const x=[151,20,-153][i]+dx+(far?-9:9), y=on?0:-19*Math.sin(Math.PI*v)**1.6;
+  const hx=[48,3,-31][i],hy=[-83,-84,-88][i]+bob;
+  leg.coxa.setAttribute('d','M'+point([37,1,-21][i],-107+bob)+'L'+point(hx,hy));
+  const ax=x+(i===2?16:-16),ay=y-10;
+  const L1=[99,53,114][i],L2=[74,77,95][i];
+  const dist=Math.hypot(ax-hx,ay-hy);
+  const cos=(dist*dist+L1*L1-L2*L2)/(2*dist*L1);
+  const angle=Math.atan2(ay-hy,ax-hx)+(i===0?-1:1)*Math.acos(Math.max(-1,Math.min(1,cos)));
+  const kx=hx+L1*Math.cos(angle),ky=hy+L1*Math.sin(angle);
+  const knee=point(kx,ky);
+  const femur='M'+point(hx,hy)+'L'+knee;
+  const tibia='M'+knee+'L'+point(ax,ay);
+  for(const n of [leg.thigh,leg.shine,leg.edge])n.setAttribute('d',femur);
+  leg.edge.setAttribute('transform','translate(0 -2)');
+  for(const n of [leg.shin,leg.rim])n.setAttribute('d',tibia);
+  leg.ankle.setAttribute('d','M'+point(ax,ay)+'L'+point(x,y)+'l'+(i===2?'-7':'7')+' 0');
+  move(leg.joint,kx,ky);
+  move(leg.dot,x,y);
+  leg.dot.setAttribute('fill',on?'#107c73':'#fff4dd');
+  leg.dot.setAttribute('stroke',on?'#e9fff1':'#c9692b');
+  move(leg.shadow,x,3);
+  leg.shadow.setAttribute('opacity',on?1:.3);
+  return Number(on);
+}
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+const state={travel:0,speed:1,load:0,terrain:0,playing:!media.matches};
+let slope=0, apparentLoad=0, frame=0,prev;
+function draw(){
+  const t=state.travel%1, a=t*tau, bob=1.8*Math.sin(a*2);
+  move($('slope'),550,378,-slope*6);
+  move($('ground'),-(state.travel*stride%720),0);
+  move($('body'),0,bob);
+  $('gaster').setAttribute('transform',`rotate(${1.65*Math.sin(a*2-.55)} -63 -112)`);
+  const pitch=1.7*Math.sin(2*a-.12)+slope*4;
+  $('head').setAttribute('transform',`rotate(${pitch} 64 -122)`);
+  const leafAngle=24+apparentLoad*9+slope*6+.9*Math.sin(2*a-.82);
+  $('blade').setAttribute('transform',`translate(157 -125) rotate(${leafAngle}) scale(${.61+.30*apparentLoad} 1.35)`);
+  $('feelFar').setAttribute('d',`M107 -144 L${point(155,-195+8*Math.sin(a))} Q193 -198 213 ${-160+14*Math.cos(a)}`);
+  const feel=`M121 -132 L${point(194,-159+10*Math.cos(a))} Q230 -165 251 ${-121+11*Math.sin(a)}`;
+  $('feelNear').setAttribute('d',feel);
+  $('feelBands').setAttribute('d',feel);
+  const support=legs.reduce((total,leg)=>total+placeLeg(leg,t,.55+.15*apparentLoad,bob),0);
+  const count=`接地 ${support} / 6`;
+  if($('count').textContent!==count)$('count').textContent=count;
+  $('phase').value=Math.round(t*1000);
+  $('phaseLabel').textContent=(100*t).toFixed(1)+'%';
+}
+function tick(now){
+  frame=0;
+  if(!state.playing||document.hidden)return;
+  const dt=prev===undefined?0:Math.min(.05,(now-prev)/1000);
+  prev=now;
+  const blend=1-Math.exp(-dt*9);
+  slope+=(state.terrain-slope)*blend;
+  apparentLoad+=(state.load-apparentLoad)*blend;
+  state.travel=(state.travel+dt*state.speed*(1.05-.27*apparentLoad))%6;
+  draw();
+  frame=requestAnimationFrame(tick);
+}
+function play(active){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;
+  prev=undefined;
+  state.playing=active;
+  $('play').textContent=active?'暂停':'播放';
+  if(active&&!document.hidden)frame=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>play(!state.playing);
+$('phase').oninput=()=>{
+  play(false);
+  const phase=+$('phase').value/1000;
+  state.travel=Math.floor(state.travel)+Math.min(.9999999,phase);
+  draw();
+};
+$('mark').onchange=()=>{ $('points').style.display=$('mark').checked?'':'none'; };
+for(const key of ['speed','load','terrain']){
+  const buttons=$(key).querySelectorAll('button');
+  for(const button of buttons)button.onclick=()=>{
+    state[key]=+button.dataset.n;
+    for(const sibling of buttons)sibling.setAttribute('aria-pressed',sibling===button);
+    if(!state.playing){apparentLoad=state.load;slope=state.terrain;draw();}
+  };
+}
+document.addEventListener('visibilitychange',()=>play(state.playing));
+media.addEventListener('change',()=>{if(media.matches)play(false);});
+draw();
+play(state.playing);
+</script>
+</html>
