@@ -1,5 +1,11 @@
 # 森语 UI · Senyu UI
 
+[Live demo](https://sleepingant.github.io/senyu-ui/?lang=en) · [在线图鉴](https://sleepingant.github.io/senyu-ui/?lang=zh-CN) · [Field journal](https://sleepingant.github.io/senyu-ui/example.html?lang=en) · [Download](https://sleepingant.github.io/senyu-ui/senyu-ui.zip) · [MIT](./LICENSE)
+
+Senyu UI is a collection of 42 native Web Components drawn with SVG and Canvas. Watch a leafcutter ant carry progress, tap a ladybug to flip a switch, or change seasons across 16 habitats. The gallery supports seven languages and runs offline.
+
+Open `index.html` directly, or run `npm ci` followed by `npm run dev` to serve the gallery locally. To use the controls in your project, copy `nature.css` and `nature.js` and set your document language with `<html lang="en">`.
+
 用原生 Web Components 构建的自然主题控件库。42 个自定义元素，44 个交互示例，16 个生境，每个生境有四个季节。运行时无需第三方库、图片资源、字体下载或网络请求。
 
 直接打开 [组件图鉴](./index.html) 体验交互，或跳到 [表单输入](./index.html#forms)。点击每张卡片右上角的展开图标可以复制用法。还可以查看 [表单示例](./example.html)、[生态调研](./docs/research/index.html) 和 [切叶蚁步态图](./docs/research/ant-study.html)。

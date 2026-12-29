@@ -5,3 +5,6 @@ senyu-ui.zip
 test-results/
 playwright-report/
 *.log
+
+promo/
+_site/
