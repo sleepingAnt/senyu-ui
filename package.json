@@ -16,7 +16,8 @@
     "nature.css",
     "README.md",
     "LICENSE",
-    "example.html"
+    "example.html",
+    "example.js"
   ],
   "sideEffects": true,
   "license": "MIT",

@@ -10,9 +10,9 @@ await build({
   },
 });
 await build({
-  entryPoints: ["site/index.js"],
+  entryPoints: { gallery: "site/index.js", example: "site/example.js" },
   bundle: true,
   format: "iife",
-  outfile: "gallery.js",
+  outdir: ".",
   target: ["es2022"],
 });

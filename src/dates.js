@@ -30,7 +30,10 @@ export function shiftMonth(n, delta) {
     ) / DAY
   );
 }
-export function monthGrid(n) {
+export function monthGrid(n, firstDay = 0) {
   const start = n - parts(n).day + 1;
-  return Array.from({ length: 42 }, (_, i) => start - parts(start).weekday + i);
+  return Array.from(
+    { length: 42 },
+    (_, i) => start - ((parts(start).weekday - firstDay + 7) % 7) + i,
+  );
 }

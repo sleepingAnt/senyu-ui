@@ -1587,3 +1587,157 @@ code {
     transform: rotate(9deg);
   }
 }
+
+/* Keep the language names in their native scripts. */
+.language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fern);
+  min-height: 40px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  font: 600 13px var(--sans);
+}
+.language::after {
+  content: attr(data-lang);
+}
+.language:hover {
+  background: var(--tint);
+}
+.language:focus-within {
+  outline: 2px solid var(--fern);
+}
+.language select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+html:not(:lang(zh)) :is(nav a, h1, h2, #hero-caption) {
+  letter-spacing: normal;
+}
+html:not(:lang(zh)) h1 {
+  font-size: clamp(28px, 4.4vw, 56px);
+}
+html:not(:lang(zh)) #hero-caption {
+  padding-inline: 12px;
+  text-wrap: balance;
+}
+html:not(:lang(zh)) nav {
+  gap: clamp(10px, 2.2vw, 35px);
+}
+html:not(:lang(zh)) h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(zh)) .filters {
+  overflow-x: auto;
+  min-width: 0;
+}
+html:not(:lang(zh)) .filters button {
+  white-space: nowrap;
+}
+@media (max-width: 1150px) {
+  .tools {
+    gap: 8px;
+  }
+  html:not(:lang(zh)) #motion span:nth-child(2) {
+    display: none;
+  }
+}
+@media (min-width: 691px) and (max-width: 960px) {
+  .mast-inner nav {
+    position: static;
+    transform: none;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .mast-inner #motion span:nth-child(2),
+  .divider {
+    display: none;
+  }
+  .logo {
+    font-size: 19px;
+    gap: 3px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  html:not(:lang(zh)) #seasons button {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+}
+@media (max-width: 690px) {
+  html:not(:lang(zh)) nav {
+    gap: 4px;
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  html:not(:lang(zh)) nav a {
+    padding-inline: 1px;
+  }
+  html:not(:lang(zh)) .hero {
+    height: auto;
+    min-height: 268px;
+    padding-bottom: 8px;
+  }
+  html:not(:lang(zh)) .hero-type {
+    width: 100%;
+    padding-top: 12px;
+  }
+  html:not(:lang(zh)) .climate {
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 52px;
+  }
+  html:not(:lang(zh)) #places {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 20px);
+  }
+  html:not(:lang(zh)) #places button {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.15;
+  }
+  html:not(:lang(zh)) #seasons button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  html:not(:lang(zh)) h1 {
+    font-size: clamp(22px, 6vw, 31px);
+  }
+  html:not(:lang(zh)) .logo {
+    font-size: 19px;
+    gap: 3px;
+  }
+}
+@media (max-width: 475px) {
+  html:not(:lang(zh)) #places {
+    grid-template-columns: 1fr;
+  }
+  html:not(:lang(zh)) #seasons .bio {
+    display: none;
+  }
+  html:not(:lang(zh)) #seasons button {
+    padding-inline: clamp(5px, 2vw, 10px);
+    font-size: clamp(12px, 3vw, 14px);
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tools .divider,
+  #motion span:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (max-width: 690px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

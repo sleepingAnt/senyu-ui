@@ -1,3 +1,4 @@
+import { t, getLocale } from "./locale.js";
 import {
   parseDay,
   formatDay,
@@ -19,6 +20,21 @@ export function calendar({
   close,
   position,
 }) {
+  const locale = getLocale();
+  const firstDay = ["en", "ja", "ko"].includes(locale) ? 6 : 0;
+  const dateFormat = (opts) =>
+    new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...opts });
+  const monthName = dateFormat({ month: "short" }),
+    yearName = dateFormat({ year: "numeric" }),
+    heading = dateFormat({ year: "numeric", month: "long" });
+  const full = dateFormat({ dateStyle: "long" }),
+    short = dateFormat({ year: "numeric", month: "2-digit", day: "2-digit" });
+  const week = dateFormat({
+    weekday: ["zh-CN", "ja", "ko"].includes(locale) ? "narrow" : "short",
+  });
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    week.format(Date.UTC(2024, 0, 1 + firstDay + i)),
+  );
   const range = el.localName === "n-date-range";
   const min = parseDay(a("min")) ?? parseDay("1000-01-01");
   const max = Math.max(min, parseDay(a("max")) ?? parseDay("9999-12-31"));
@@ -38,8 +54,8 @@ export function calendar({
     display(
       text.length
         ? range
-          ? text.map((d) => d.slice(2).replaceAll("-", "/")).join(" – ")
-          : text[0].replaceAll("-", " / ")
+          ? short.formatRange(chosen[0] * 86400000, chosen[1] * 86400000)
+          : short.format(chosen[0] * 86400000)
         : "",
     );
     commit(text.join(","), fire);
@@ -53,13 +69,13 @@ export function calendar({
     `<button type="button" data-jump="${dir}" aria-label="${name}">${icon(dir < 0 ? "left" : "right")}</button>`;
   header.insertAdjacentHTML(
     "beforeend",
-    `<div class="nu-monthbar">${nav(-1, "上一页")}<button type="button" class="nu-period" aria-live="polite"></button>${nav(1, "下一页")}</div>`,
+    `<div class="nu-monthbar">${nav(-1, t("上一页"))}<button type="button" class="nu-period" aria-live="polite"></button>${nav(1, t("下一页"))}</div>`,
   );
   title.hidden = true;
   const period = header.querySelector(".nu-period");
   panel.insertAdjacentHTML(
     "beforeend",
-    `<div class="nu-cal-actions"><button type="button" data-clear>清空</button><span aria-live="polite"></span><button type="button" data-now>今天</button></div>`,
+    `<div class="nu-cal-actions"><button type="button" data-clear>${t("清空")}</button><span aria-live="polite"></span><button type="button" data-now>${t("今天")}</button></div>`,
   );
   const tip = panel.querySelector(".nu-cal-actions span");
   const now = panel.querySelector("[data-now]");
@@ -70,15 +86,19 @@ export function calendar({
     const decade = Math.floor(year / 10) * 10;
     const days = view === "days";
     period.textContent = days
-      ? year + " 年 " + (month + 1) + " 月"
+      ? heading.format(cursor * 86400000)
       : view === "months"
-        ? year + " 年"
+        ? yearName.format(cursor * 86400000)
         : decade + " – " + (decade + 9);
     period.setAttribute(
       "aria-label",
       period.textContent +
-        "，" +
-        (days ? "选择月份" : view === "months" ? "选择年份" : "返回日历"),
+        " · " +
+        (days
+          ? t("选择月份")
+          : view === "months"
+            ? t("选择年份")
+            : t("返回日历")),
     );
     const bounds = days
       ? [
@@ -95,24 +115,24 @@ export function calendar({
     header.querySelector('[data-jump="1"]').disabled = bounds[1] >= max;
     tip.textContent = range
       ? anchor === null
-        ? "选择开始日期"
-        : "选择结束日期"
-      : chosen.map(formatDay).join("");
+        ? t("选择开始日期")
+        : t("选择结束日期")
+      : chosen.map((d) => short.format(d * 86400000)).join("");
     now.disabled = !inside(today);
     if (days) {
-      const cells = monthGrid(cursor).map((n) => {
+      const cells = monthGrid(cursor, firstDay).map((n) => {
         const d = parts(n),
           selected = anchor === null ? chosen.includes(n) : anchor === n;
         const between =
           range && anchor === null && n > chosen[0] && n < chosen[1];
         const iso = inside(n) ? formatDay(n) : "";
-        return `<td aria-selected="${selected || between}" class="${between ? "nu-between" : ""}"><button type="button" data-day="${iso}" aria-label="${iso || "不可选"}" tabindex="${n === cursor ? 0 : -1}" ${n === today ? 'aria-current="date"' : ""} ${inside(n) ? "" : "disabled"} class="${d.month !== month ? "nu-adjacent " : ""}${selected ? "nu-picked" : ""}">${d.day}</button></td>`;
+        return `<td aria-selected="${selected || between}" class="${between ? "nu-between" : ""}"><button type="button" data-day="${iso}" aria-label="${iso ? full.format(n * 86400000) : t("不可选")}" tabindex="${n === cursor ? 0 : -1}" ${n === today ? 'aria-current="date"' : ""} ${inside(n) ? "" : "disabled"} class="${d.month !== month ? "nu-adjacent " : ""}${selected ? "nu-picked" : ""}">${d.day}</button></td>`;
       });
       const rows = Array.from(
         { length: 6 },
         (_, i) => "<tr>" + cells.slice(i * 7, i * 7 + 7).join("") + "</tr>",
       );
-      body.innerHTML = `<table role="grid" aria-label="${period.textContent}" ${range ? 'aria-multiselectable="true"' : ""}><thead><tr>${[..."一二三四五六日"].map((v) => '<th scope="col">' + v + "</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+      body.innerHTML = `<table role="grid" aria-label="${period.textContent}" ${range ? 'aria-multiselectable="true"' : ""}><thead><tr>${weekdays.map((v) => '<th scope="col">' + v + "</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
     } else {
       const months = view === "months";
       body.innerHTML =
@@ -123,7 +143,7 @@ export function calendar({
           const ok =
             shiftMonth(start, months ? 1 : 12) - 1 >= min && start <= max;
           const current = months ? i === month : decade + i === year;
-          return `<button type="button" data-period="${i}" tabindex="${current ? 0 : -1}" aria-pressed="${current}" ${ok ? "" : "disabled"}>${months ? art(["flake", "bud", "cherry", "marigold", "fern", "lotus", "sunflower", "sprig", "acorn", "maple", "cone", "flake"][i]) + (i + 1) + "月" : decade + i}</button>`;
+          return `<button type="button" data-period="${i}" tabindex="${current ? 0 : -1}" aria-pressed="${current}" ${ok ? "" : "disabled"}>${months ? art(["flake", "bud", "cherry", "marigold", "fern", "lotus", "sunflower", "sprig", "acorn", "maple", "cone", "flake"][i]) + monthName.format(Date.UTC(year, i, 1)) : decade + i}</button>`;
         }).join("") +
         "</div>";
     }
@@ -202,7 +222,7 @@ export function calendar({
     }
   };
   body.onkeydown = (e) => {
-    const { weekday } = parts(cursor);
+    const weekday = (parts(cursor).weekday - firstDay + 7) % 7;
     const stride = view === "days" ? 7 : 3;
     const jumps = {
       ArrowLeft: -1,

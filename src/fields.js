@@ -1,3 +1,4 @@
+import { t, getLocale } from "./locale.js";
 import { art } from "./botany.js";
 import { icon, esc } from "./ui.js";
 import { frame, vista } from "./field-art.js";
@@ -155,7 +156,7 @@ function popup(el, button, panel) {
 
 export function field(el, a, $) {
   const type = el.localName.slice(2),
-    label = a("label", a("placeholder", labels[type]));
+    label = a("label", a("placeholder", t(labels[type])));
   const search = type === "search",
     text = ["input", "search", "textarea", "password"].includes(type);
   const hasPanel = !text || search;
@@ -170,7 +171,7 @@ export function field(el, a, $) {
         : isDate
           ? "petal"
           : "leaf";
-  const placeholder = a("placeholder", a("label", labels[type]));
+  const placeholder = a("placeholder", a("label", t(labels[type])));
   const control = text
     ? type === "textarea"
       ? '<textarea rows="3"></textarea>'
@@ -179,7 +180,7 @@ export function field(el, a, $) {
   const more = search
     ? icon("search")
     : type === "password"
-      ? `<button class="nu-reveal" type="button" aria-label="显示密码" aria-pressed="false">${icon("eye")}</button>`
+      ? `<button class="nu-reveal" type="button" aria-label="${t("显示密码")}" aria-pressed="false">${icon("eye")}</button>`
       : "";
   el.innerHTML = `<div class="nu-field">${frame(el.uid, material, draws[type])}${control}${more}</div>${type === "textarea" ? "<output></output>" : ""}`;
   const button = $("input,textarea,button");
@@ -195,7 +196,7 @@ export function field(el, a, $) {
     const missing = needed && !v;
     el.formField?.setValidity(
       missing ? { valueMissing: true } : {},
-      missing ? "请填写" + label : "",
+      missing ? t("请填写") + " · " + label : "",
       button,
     );
     if (fire && changed)
@@ -210,7 +211,10 @@ export function field(el, a, $) {
     const name = button.querySelector("span");
     name.textContent = value || placeholder;
     button.classList.toggle("nu-blank", !value);
-    button.setAttribute("aria-label", value ? label + "，" + value : label);
+    button.setAttribute(
+      "aria-label",
+      value ? label + (getLocale() === "zh-CN" ? "，" : ", ") + value : label,
+    );
   }
   if (text) {
     button.placeholder = a("placeholder");
@@ -229,7 +233,7 @@ export function field(el, a, $) {
       reveal.onclick = () => {
         const show = button.type === "password";
         button.type = show ? "text" : "password";
-        reveal.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+        reveal.setAttribute("aria-label", show ? t("隐藏密码") : t("显示密码"));
         reveal.setAttribute("aria-pressed", show);
         button.focus();
       };
@@ -329,14 +333,14 @@ function choices(
   function save(fire) {
     const text = cascade
       ? selected.join("").replaceAll("/", " › ")
-      : selected.join("、");
+      : selected.join(["ja", "zh-CN"].includes(getLocale()) ? "、" : ", ");
     if (type === "select" && a("images")) {
       const chosen = specimens.get(selected[0]) || "acorn";
       el.querySelector(".nu-sprig").lastElementChild.outerHTML = art(chosen);
     }
     display(
       multi && text.length > 12
-        ? selected[0] + " 等 " + selected.length + " 项"
+        ? t("已选 {n} 项").replace("{n}", selected.length)
         : text,
     );
     commit(selected.join(","), fire);
@@ -345,7 +349,7 @@ function choices(
   if (multi) {
     panel.insertAdjacentHTML(
       "beforeend",
-      '<div class="nu-cal-actions"><button type="button">清空</button><span aria-live="polite"></span><button type="button">完成</button></div>',
+      `<div class="nu-cal-actions"><button type="button">${t("清空")}</button><span aria-live="polite"></span><button type="button">${t("完成")}</button></div>`,
     );
     const actions = panel.lastElementChild;
     actions.firstElementChild.onclick = () => {
@@ -414,8 +418,9 @@ function choices(
         : all;
     if (cascade) title.textContent = path.join(" › ") || label;
     if (multi)
-      panel.querySelector(".nu-cal-actions span").textContent =
-        "已选 " + selected.length + " 项";
+      panel.querySelector(".nu-cal-actions span").textContent = t(
+        "已选 {n} 项",
+      ).replace("{n}", selected.length);
     const chosen = search ? button.value : selected[0];
     body.innerHTML =
       matches
@@ -423,9 +428,10 @@ function choices(
           const back = cascade && v === "..";
           const on = search ? v === chosen : selected.includes(prefix + v);
           const child = cascade && !back && !all.includes(prefix + v);
-          return `<button type="button" id="${el.uid}-o-${i}" ${list ? 'role="option" aria-selected="' + on + '" tabindex="-1"' : ""} class="nu-option ${on ? "nu-picked" : ""}" style="--order:${Math.min(6, i)}">${back ? icon("left") : art(specimens.get(prefix + v) || names[i % names.length])}<span>${back ? "返回上级" : esc(v)}</span>${child ? icon("right") : on ? icon("check") : ""}</button>`;
+          return `<button type="button" id="${el.uid}-o-${i}" ${list ? 'role="option" aria-selected="' + on + '" tabindex="-1"' : ""} class="nu-option ${on ? "nu-picked" : ""}" style="--order:${Math.min(6, i)}">${back ? icon("left") : art(specimens.get(prefix + v) || names[i % names.length])}<span>${back ? t("返回上级") : esc(v)}</span>${child ? icon("right") : on ? icon("check") : ""}</button>`;
         })
-        .join("") || '<div class="nu-empty" role="status">没有匹配的选项</div>';
+        .join("") ||
+      `<div class="nu-empty" role="status">${t("没有匹配的选项")}</div>`;
     items = [...body.querySelectorAll("button")];
     items.forEach((node, i) => {
       if (list) node.onmousedown = (e) => e.preventDefault();
@@ -524,7 +530,7 @@ function timePicker({ a, panel, commit, display, close, position }) {
   };
   if (saved && Number(saved.slice(3)) % step) saved = "";
   save(saved, false);
-  const groups = ["小时", "分钟"];
+  const groups = [t("小时"), t("分钟")];
   body.classList.add("nu-clock");
   body.innerHTML = groups
     .map(
@@ -561,7 +567,7 @@ function timePicker({ a, panel, commit, display, close, position }) {
   });
   panel.insertAdjacentHTML(
     "beforeend",
-    '<div class="nu-cal-actions"><button type="button">清空</button><button type="button">确定</button></div>',
+    `<div class="nu-cal-actions"><button type="button">${t("清空")}</button><button type="button">${t("确定")}</button></div>`,
   );
   panel.lastElementChild.firstElementChild.onclick = () => {
     close(true);

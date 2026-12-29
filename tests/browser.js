@@ -1,3 +1,4 @@
+import { checkLocales } from "./locales.js";
 import { checkFields, checkFormData } from "./fields.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -10,6 +11,7 @@ import { pathToFileURL } from "node:url";
   const errors = [];
   try {
     const page = await browser.newPage({
+      locale: "zh-CN",
       viewport: { width: 1366, height: 820 },
     });
     page.setDefaultTimeout(3500);
@@ -343,6 +345,7 @@ import { pathToFileURL } from "node:url";
     assert.ok((await page.textContent("#note")).includes("雪松"));
     await click("#clear-note");
     assert.notEqual(await val("n-input"), "雪松");
+    await checkLocales(page);
   } finally {
     console.log("errors:", errors);
     await browser.close();

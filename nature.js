@@ -1,5 +1,137 @@
 /*! Senyu UI | MIT | Generated from src/ by npm run build */
 (() => {
+  // src/locale.js
+  var languages = Object.freeze({
+    "zh-CN": "\u7B80\u4F53\u4E2D\u6587",
+    en: "English",
+    ja: "\u65E5\u672C\u8A9E",
+    ko: "\uD55C\uAD6D\uC5B4",
+    fr: "Fran\xE7ais",
+    de: "Deutsch",
+    es: "Espa\xF1ol"
+  });
+  var tags = Object.keys(languages);
+  function resolveLocale(tag) {
+    const base = String(tag).trim().toLowerCase().split(/[-_]/)[0];
+    return tags.find((key) => key.split("-")[0] === base) || "zh-CN";
+  }
+  var locale = resolveLocale(globalThis.document?.documentElement.lang);
+  var getLocale = () => locale;
+  function catalog(source) {
+    const rows = /* @__PURE__ */ new Map();
+    for (const line2 of source.trim().split("\n")) {
+      const row = line2.trim().split("|");
+      if (row.length !== tags.length || row.some((word) => !word) || rows.has(row[0]))
+        throw Error("Invalid translation row: " + line2);
+      rows.set(row[0], row);
+    }
+    return (key, language = locale) => rows.get(key)?.[tags.indexOf(language)] ?? key;
+  }
+  function setLocale(tag) {
+    const next = resolveLocale(tag), previous = locale;
+    document.documentElement.lang = next;
+    if (next === previous) return;
+    locale = next;
+    document.dispatchEvent(
+      new CustomEvent("senyu:localizing", { detail: { locale, previous } })
+    );
+    for (const el of document.querySelectorAll(".nu")) {
+      if (!el.mounted) continue;
+      if (el.localize) {
+        el.localize();
+        continue;
+      }
+      const active2 = el.contains(document.activeElement) ? document.activeElement : null;
+      const scroll = el.querySelector(".nu-reading")?.scrollTop;
+      el.redraw();
+      if (scroll) el.querySelector(".nu-reading").scrollTop = scroll;
+      if (active2)
+        el.querySelector(active2.localName)?.focus({ preventScroll: true });
+    }
+    document.dispatchEvent(
+      new CustomEvent("localechange", { detail: { locale, previous } })
+    );
+  }
+  var t = /* @__PURE__ */ catalog(`
+\u8F93\u5165\u6587\u5B57|Enter text|\u30C6\u30AD\u30B9\u30C8\u3092\u5165\u529B|\uD14D\uC2A4\uD2B8 \uC785\uB825|Saisir du texte|Text eingeben|Escribe texto
+\u8F93\u5165\u5185\u5BB9|Enter a note|\u5185\u5BB9\u3092\u5165\u529B|\uB0B4\uC6A9 \uC785\uB825|Saisir une note|Notiz eingeben|Escribe una nota
+\u641C\u7D22|Search|\u691C\u7D22|\uAC80\uC0C9|Rechercher|Suchen|Buscar
+\u9009\u62E9\u4E00\u9879|Select an option|\u9805\u76EE\u3092\u9078\u629E|\uD56D\uBAA9 \uC120\uD0DD|Choisir une option|Option w\xE4hlen|Elige una opci\xF3n
+\u9009\u62E9\u591A\u9879|Select options|\u8907\u6570\u9078\u629E|\uC5EC\uB7EC \uD56D\uBAA9 \uC120\uD0DD|Choisir des options|Optionen w\xE4hlen|Elige opciones
+\u9009\u62E9\u8DEF\u5F84|Select a path|\u30D1\u30B9\u3092\u9078\u629E|\uACBD\uB85C \uC120\uD0DD|Choisir un chemin|Pfad w\xE4hlen|Elige una ruta
+\u9009\u62E9\u65E5\u671F|Select a date|\u65E5\u4ED8\u3092\u9078\u629E|\uB0A0\uC9DC \uC120\uD0DD|Choisir une date|Datum w\xE4hlen|Elige una fecha
+\u9009\u62E9\u65E5\u671F\u8303\u56F4|Select dates|\u671F\u9593\u3092\u9078\u629E|\uAE30\uAC04 \uC120\uD0DD|Choisir une p\xE9riode|Zeitraum w\xE4hlen|Elige un intervalo
+\u9009\u62E9\u65F6\u95F4|Select a time|\u6642\u523B\u3092\u9078\u629E|\uC2DC\uAC04 \uC120\uD0DD|Choisir une heure|Uhrzeit w\xE4hlen|Elige una hora
+\u9009\u62E9\u989C\u8272|Select a color|\u8272\u3092\u9078\u629E|\uC0C9\uC0C1 \uC120\uD0DD|Choisir une couleur|Farbe w\xE4hlen|Elige un color
+\u5BC6\u7801|Password|\u30D1\u30B9\u30EF\u30FC\u30C9|\uBE44\uBC00\uBC88\uD638|Mot de passe|Passwort|Contrase\xF1a
+\u83DC\u5355|Menu|\u30E1\u30CB\u30E5\u30FC|\uBA54\uB274|Menu|Men\xFC|Men\xFA
+\u663E\u793A\u5BC6\u7801|Show password|\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u8868\u793A|\uBE44\uBC00\uBC88\uD638 \uD45C\uC2DC|Afficher le mot de passe|Passwort anzeigen|Mostrar contrase\xF1a
+\u9690\u85CF\u5BC6\u7801|Hide password|\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u96A0\u3059|\uBE44\uBC00\uBC88\uD638 \uC228\uAE30\uAE30|Masquer le mot de passe|Passwort verbergen|Ocultar contrase\xF1a
+\u8BF7\u586B\u5199|Required field|\u5FC5\u9808\u9805\u76EE|\uD544\uC218 \uD56D\uBAA9|Champ obligatoire|Pflichtfeld|Campo obligatorio
+\u5DF2\u9009 {n} \u9879|Selected: {n}|{n} \u4EF6\u9078\u629E\u4E2D|{n}\uAC1C \uC120\uD0DD\uB428|S\xE9lection : {n}|Ausgew\xE4hlt: {n}|Selecci\xF3n: {n}
+\u6E05\u7A7A|Clear|\u30AF\u30EA\u30A2|\uC9C0\uC6B0\uAE30|Effacer|L\xF6schen|Borrar
+\u5B8C\u6210|Done|\u5B8C\u4E86|\uC644\uB8CC|Termin\xE9|Fertig|Listo
+\u786E\u5B9A|OK|\u6C7A\u5B9A|\uD655\uC778|Valider|OK|Aceptar
+\u8FD4\u56DE\u4E0A\u7EA7|Back|\u623B\u308B|\uC774\uC804 \uB2E8\uACC4|Retour|Zur\xFCck|Volver
+\u6CA1\u6709\u5339\u914D\u7684\u9009\u9879|No matches|\u8A72\u5F53\u306A\u3057|\uC77C\uCE58\uD558\uB294 \uD56D\uBAA9 \uC5C6\uC74C|Aucun r\xE9sultat|Keine Treffer|Sin resultados
+\u5C0F\u65F6|Hours|\u6642|\uC2DC|Heures|Stunden|Horas
+\u5206\u949F|Minutes|\u5206|\uBD84|Minutes|Minuten|Minutos
+\u4E0A\u4E00\u9875|Previous page|\u524D\u306E\u30DA\u30FC\u30B8|\uC774\uC804 \uD398\uC774\uC9C0|Page pr\xE9c\xE9dente|Vorige Seite|P\xE1gina anterior
+\u4E0B\u4E00\u9875|Next page|\u6B21\u306E\u30DA\u30FC\u30B8|\uB2E4\uC74C \uD398\uC774\uC9C0|Page suivante|N\xE4chste Seite|P\xE1gina siguiente
+\u4ECA\u5929|Today|\u4ECA\u65E5|\uC624\uB298|Aujourd\u2019hui|Heute|Hoy
+\u9009\u62E9\u6708\u4EFD|Choose a month|\u6708\u3092\u9078\u629E|\uC6D4 \uC120\uD0DD|Choisir un mois|Monat w\xE4hlen|Elegir mes
+\u9009\u62E9\u5E74\u4EFD|Choose a year|\u5E74\u3092\u9078\u629E|\uC5F0\uB3C4 \uC120\uD0DD|Choisir une ann\xE9e|Jahr w\xE4hlen|Elegir a\xF1o
+\u8FD4\u56DE\u65E5\u5386|Back to calendar|\u30AB\u30EC\u30F3\u30C0\u30FC\u306B\u623B\u308B|\uB2EC\uB825\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30|Retour au calendrier|Zum Kalender|Volver al calendario
+\u9009\u62E9\u5F00\u59CB\u65E5\u671F|Start date|\u958B\u59CB\u65E5\u3092\u9078\u629E|\uC2DC\uC791\uC77C \uC120\uD0DD|D\xE9but|Startdatum|Fecha inicial
+\u9009\u62E9\u7ED3\u675F\u65E5\u671F|End date|\u7D42\u4E86\u65E5\u3092\u9078\u629E|\uC885\uB8CC\uC77C \uC120\uD0DD|Fin|Enddatum|Fecha final
+\u4E0D\u53EF\u9009|Unavailable|\u9078\u629E\u4E0D\u53EF|\uC120\uD0DD \uBD88\uAC00|Indisponible|Nicht verf\xFCgbar|No disponible
+\u5F00\u5173|Switch|\u30B9\u30A4\u30C3\u30C1|\uC2A4\uC704\uCE58|Interrupteur|Schalter|Interruptor
+\u5F00\u542F|On|\u30AA\u30F3|\uCF1C\uC9D0|Activ\xE9|Ein|S\xED
+\u5173\u95ED|Close|\u9589\u3058\u308B|\uB2EB\uAE30|Fermer|Schlie\xDFen|Cerrar
+\u5173\u6001|Off|\u30AA\u30D5|\uAEBC\uC9D0|D\xE9sactiv\xE9|Aus|No
+\u6570\u503C|Value|\u5024|\uAC12|Valeur|Wert|Valor
+\u6EDA\u52A8\u5185\u5BB9|Scrollable text|\u30B9\u30AF\u30ED\u30FC\u30EB\u9818\u57DF|\uC2A4\uD06C\uB864 \uC601\uC5ED|Texte d\xE9filant|Scrollbereich|Texto desplazable
+\u51CF\u5C11|Decrease|\u6E1B\u3089\u3059|\uC904\uC774\uAE30|Diminuer|Verringern|Reducir
+\u589E\u52A0|Increase|\u5897\u3084\u3059|\uB298\uB9AC\uAE30|Augmenter|Erh\xF6hen|Aumentar
+\u79FB\u9664|Remove|\u524A\u9664|\uC81C\uAC70|Retirer|Entfernen|Quitar
+\u6DFB\u52A0\u6807\u7B7E|Add tag|\u30BF\u30B0\u3092\u8FFD\u52A0|\uD0DC\uADF8 \uCD94\uAC00|Ajouter une \xE9tiquette|Tag hinzuf\xFCgen|A\xF1adir etiqueta
+\u5C55\u5F00|Expand|\u5C55\u958B|\uD3BC\uCE58\uAE30|D\xE9velopper|Aufklappen|Expandir
+\u524D\u4E00\u4E2A|Previous|\u524D\u3078|\uC774\uC804|Pr\xE9c\xE9dent|Zur\xFCck|Anterior
+\u540E\u4E00\u4E2A|Next|\u6B21\u3078|\uB2E4\uC74C|Suivant|Weiter|Siguiente
+\u65B0\u6D88\u606F|New messages|\u65B0\u7740|\uC0C8 \uBA54\uC2DC\uC9C0|Nouveaux messages|Neue Nachrichten|Mensajes nuevos
+\u5168\u90E8\u5DF2\u8BFB|All read|\u3059\u3079\u3066\u65E2\u8AAD|\uBAA8\uB450 \uC77D\uC74C|Tout lu|Alles gelesen|Todo le\xEDdo
+\u6807\u4E3A\u5DF2\u8BFB|Mark as read|\u65E2\u8AAD\u306B\u3059\u308B|\uC77D\uC74C\uC73C\uB85C \uD45C\uC2DC|Marquer comme lu|Als gelesen markieren|Marcar como le\xEDdo
+\u6062\u590D\u672A\u8BFB|Mark as unread|\u672A\u8AAD\u306B\u623B\u3059|\uC77D\uC9C0 \uC54A\uC74C\uC73C\uB85C \uD45C\uC2DC|Marquer comme non lu|Als ungelesen markieren|Marcar como no le\xEDdo
+\u81EA\u7136\u7B14\u8BB0|Nature notes|\u81EA\u7136\u30CE\u30FC\u30C8|\uC790\uC5F0 \uB178\uD2B8|Carnet nature|Naturnotizen|Diario natural
+\u6253\u5F00|Open|\u958B\u304F|\uC5F4\uAE30|Ouvrir|\xD6ffnen|Abrir
+\u663E\u793A\u63D0\u793A|Show message|\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u8868\u793A|\uBA54\uC2DC\uC9C0 \uD45C\uC2DC|Afficher le message|Hinweis zeigen|Mostrar mensaje
+\u5DF2\u5B8C\u6210|Complete|\u5B8C\u4E86|\uC644\uB8CC\uB428|Termin\xE9|Abgeschlossen|Completado
+\u77E5\u9053\u4E86|Got it|\u4E86\u89E3|\uD655\uC778|Compris|Verstanden|Entendido
+\u91CD\u64AD\u52A0\u8F7D\u52A8\u753B|Replay loading animation|\u8AAD\u307F\u8FBC\u307F\u30A2\u30CB\u30E1\u3092\u518D\u751F|\uB85C\uB529 \uC560\uB2C8\uBA54\uC774\uC158 \uB2E4\uC2DC \uBCF4\uAE30|Rejouer le chargement|Ladeanimation wiederholen|Repetir animaci\xF3n de carga
+\u52A0\u8F7D\u5B8C\u6210|Loaded|\u8AAD\u307F\u8FBC\u307F\u5B8C\u4E86|\uB85C\uB529 \uC644\uB8CC|Charg\xE9|Geladen|Cargado
+\u91CD\u64AD|Replay|\u518D\u751F|\uB2E4\uC2DC \uC7AC\uC0DD|Rejouer|Wiederholen|Repetir
+\u5206\u6BB5\u9009\u62E9|Segmented control|\u30BB\u30B0\u30E1\u30F3\u30C8\u9078\u629E|\uBD84\uD560 \uC120\uD0DD|Choix segment\xE9|Segmentauswahl|Selector segmentado
+\u9A8C\u8BC1\u7801|Verification code|\u8A8D\u8A3C\u30B3\u30FC\u30C9|\uC778\uC99D \uCF54\uB4DC|Code de v\xE9rification|Best\xE4tigungscode|C\xF3digo de verificaci\xF3n
+\u8BF7\u8F93\u5165 {n} \u4F4D\u6570\u5B57|Enter {n} digits|{n} \u6841\u306E\u6570\u5B57\u3092\u5165\u529B|\uC22B\uC790 {n}\uC790\uB9AC \uC785\uB825|Saisissez {n} chiffres|{n} Ziffern eingeben|Escribe {n} d\xEDgitos
+\u53EF\u9009|Available|\u5019\u88DC|\uBAA9\uB85D|Disponibles|Verf\xFCgbar|Disponibles
+\u5DF2\u9009|Selected|\u9078\u629E\u6E08\u307F|\uC120\uD0DD\uB428|S\xE9lection|Auswahl|Selecci\xF3n
+\u79FB\u5165|Add selection|\u8FFD\u52A0|\uCD94\uAC00|Ajouter|Hinzuf\xFCgen|A\xF1adir
+\u79FB\u51FA|Remove selection|\u9664\u5916|\uBE7C\uAE30|Retirer|Entfernen|Quitar
+\u9009\u62E9\u6587\u4EF6|Choose file|\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E|\uD30C\uC77C \uC120\uD0DD|Choisir un fichier|Datei w\xE4hlen|Elegir archivo
+\u79FB\u9664\u6587\u4EF6|Remove file|\u30D5\u30A1\u30A4\u30EB\u3092\u524A\u9664|\uD30C\uC77C \uC81C\uAC70|Retirer le fichier|Datei entfernen|Quitar archivo
+\u8BF7\u9009\u62E9\u6587\u4EF6|Choose a file|\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044|\uD30C\uC77C\uC744 \uC120\uD0DD\uD558\uC138\uC694|Choisissez un fichier|Datei ausw\xE4hlen|Elige un archivo
+\u8BB0\u5F55\u5DF2\u4FDD\u5B58|Entry saved|\u8A18\u9332\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F|\uAE30\uB85D\uC774 \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4|Note enregistr\xE9e|Eintrag gespeichert|Registro guardado
+\u91CD\u65B0\u663E\u793A|Show again|\u518D\u8868\u793A|\uB2E4\uC2DC \uD45C\uC2DC|R\xE9afficher|Erneut anzeigen|Volver a mostrar
+\u51CF\u5C11\u8FDB\u5EA6|Decrease progress|\u9032\u6357\u3092\u623B\u3059|\uC9C4\uD589\uB960 \uB0AE\uCD94\uAE30|R\xE9duire la progression|Fortschritt verringern|Reducir progreso
+\u589E\u52A0\u8FDB\u5EA6|Increase progress|\u9032\u6357\u3092\u9032\u3081\u308B|\uC9C4\uD589\uB960 \uB192\uC774\uAE30|Augmenter la progression|Fortschritt erh\xF6hen|Aumentar progreso
+\u4EFB\u52A1\u8FDB\u5EA6|Task progress|\u9032\u6357\u72B6\u6CC1|\uC791\uC5C5 \uC9C4\uD589\uB960|Progression|Fortschritt|Progreso
+\u64AD\u653E|Play|\u518D\u751F|\uC7AC\uC0DD|Lire|Start|Iniciar
+\u6682\u505C|Pause|\u4E00\u6642\u505C\u6B62|\uC77C\uC2DC \uC815\uC9C0|Pause|Pause|Pausa
+\u5DF2\u6682\u505C|Paused|\u505C\u6B62\u4E2D|\uC77C\uC2DC \uC815\uC9C0\uB428|En pause|Pausiert|En pausa
+\u5904\u7406\u4E2D|Working|\u51E6\u7406\u4E2D|\uCC98\uB9AC \uC911|En cours|L\xE4uft|En curso
+\u51FA\u9519|Error|\u30A8\u30E9\u30FC|\uC624\uB958|Erreur|Fehler|Error
+`);
+
   // src/habitats.js
   var seasons = ["spring", "summer", "autumn", "winter"];
   var records = [
@@ -295,10 +427,10 @@
       "banana",
       "olive"
     ].includes(shape);
-    const axis = (t) => 53 - 4 * Math.sin(t * 3.5) - 8 * t;
-    const xy = (t, y = 0) => pt(22 + 212 * t, axis(t) + y);
-    function height(t, side) {
-      const phase = Math.PI * t, u = phase * 2;
+    const axis = (t2) => 53 - 4 * Math.sin(t2 * 3.5) - 8 * t2;
+    const xy = (t2, y = 0) => pt(22 + 212 * t2, axis(t2) + y);
+    function height(t2, side) {
+      const phase = Math.PI * t2, u = phase * 2;
       let h = Math.sin(phase) ** (pad ? 0.4 : parallel ? 0.82 : 0.63);
       if (shape === "oak")
         h *= 0.93 + 0.138 * Math.cos(7 * u + side * 0.65) - 0.043 * Math.cos(14 * u + side);
@@ -310,7 +442,7 @@
       if (shape === "acacia") h *= 0.88 + 0.14 * Math.sin(u * 12);
       if (shape === "milkweed" || shape === "mangrove")
         h *= 1.02 - 0.16 * Math.cos(phase);
-      if (shape === "lily" && t < 0.14) h *= 1.36;
+      if (shape === "lily" && t2 < 0.14) h *= 1.36;
       if (shape === "lotus") h *= 0.96 + 0.045 * Math.cos(9 * u + side);
       if (shape === "olive" || shape === "bamboo") h *= 0.83;
       if (shape === "gum") h *= 0.91 + side * 0.23 * Math.sin(phase * 2);
@@ -321,30 +453,30 @@
       return side * (42 + side * 1.7) * h;
     }
     const outline = (side) => "M" + xy(0) + repeat(144, (i) => {
-      const t = (i + 1) / 144;
-      return " L" + xy(t, height(t, side));
+      const t2 = (i + 1) / 144;
+      return " L" + xy(t2, height(t2, side));
     });
     const shapePath = outline(-1) + " " + repeat(144, (i) => {
-      const t = 1 - (i + 1) / 144;
-      return " L" + xy(t, height(t, 1));
+      const t2 = 1 - (i + 1) / 144;
+      return " L" + xy(t2, height(t2, 1));
     }) + "Z";
     let s = gradient("leaf", colors2) + path(shapePath, "url(#@leaf)", edge, 1.4);
     s += path(outline(1) + " Q123 42 22 53", edge, "none", 0, 0.17);
     s += line(outline(-1), light, 1.5, 0.82);
     if (shape === "prickly") {
       s += repeat(30, (i) => {
-        const t = 0.08 + i % 8 * 0.116 + Math.floor(i / 8) * 0.01;
-        const y = height(t, 1) * (0.49 * Math.floor(i / 8) - 0.72);
+        const t2 = 0.08 + i % 8 * 0.116 + Math.floor(i / 8) * 0.01;
+        const y = height(t2, 1) * (0.49 * Math.floor(i / 8) - 0.72);
         return group(
-          "translate(" + xy(t, y) + ")",
+          "translate(" + xy(t2, y) + ")",
           oval(0, 0, 4, 3, edge, 0.54) + line("M-4 -5L0 0 3 -8M0 0L6 1", "#ffe5a5", 1.3)
         );
       });
     } else if (pad) {
       s += repeat(22, (i) => {
-        const t = (i % 11 + 0.5) / 11, sign = i < 11 ? -1 : 1;
+        const t2 = (i % 11 + 0.5) / 11, sign = i < 11 ? -1 : 1;
         return line(
-          "M109 49 Q" + xy((t + 0.4) / 2, height(t, sign) * 0.27) + " " + xy(t, height(t, sign) * 0.97),
+          "M109 49 Q" + xy((t2 + 0.4) / 2, height(t2, sign) * 0.27) + " " + xy(t2, height(t2, sign) * 0.97),
           light,
           1.3,
           0.62
@@ -363,14 +495,14 @@
           });
         } else {
           s += repeat(n, (i) => {
-            const t = (i + 0.85) / n, from = t - (shape === "banana" ? 0.065 : 0.21) * (1 - t * 0.62);
+            const t2 = (i + 0.85) / n, from = t2 - (shape === "banana" ? 0.065 : 0.21) * (1 - t2 * 0.62);
             const base = Math.max(0.01, from);
-            const y = height(t, side) * 0.98;
-            const vein = "M" + xy(base) + " Q" + xy((base + t) / 2, y * 0.29) + " " + xy(t, y);
+            const y = height(t2, side) * 0.98;
+            const vein = "M" + xy(base) + " Q" + xy((base + t2) / 2, y * 0.29) + " " + xy(t2, y);
             let v = line(vein, edge, parallel ? 1 : 2.8, 0.21) + line(vein, light, parallel ? 0.7 : 1.15, 0.63);
             if (!parallel)
               v += repeat(4, (j) => {
-                const f = 0.25 + j * 0.16, u = base + (t - base) * f;
+                const f = 0.25 + j * 0.16, u = base + (t2 - base) * f;
                 return line(
                   "M" + xy(u, y * (0.58 * f + 0.42 * f * f)) + " q8 " + side * 6 + " 16 " + side * 5,
                   light,
@@ -385,10 +517,10 @@
       s += line("M4 61 Q17 53 33 53 Q103 44 230 46", edge, 3.7, 0.86) + line("M4 59 Q17 51 33 51 Q103 42 229 46", light, 1.8, 0.85);
     }
     s += repeat(78, () => {
-      const t = 0.07 + rnd() * 0.84;
+      const t2 = 0.07 + rnd() * 0.84;
       return oval(
-        22 + t * 212,
-        axis(t) + height(t, rnd() > 0.5 ? 1 : -1) * rnd() * 0.93,
+        22 + t2 * 212,
+        axis(t2) + height(t2, rnd() > 0.5 ? 1 : -1) * rnd() * 0.93,
         rnd() * 1.6,
         0.65,
         light,
@@ -397,10 +529,10 @@
     });
     if (winter)
       s += line(outline(-1), "#f1fcff", 4, 0.91) + repeat(31, (i) => {
-        const t = 0.05 + i * 0.03;
+        const t2 = 0.05 + i * 0.03;
         return oval(
-          22 + 212 * t,
-          axis(t) + height(t, -1),
+          22 + 212 * t2,
+          axis(t2) + height(t2, -1),
           2 + rnd() * 3,
           1 + rnd() * 3,
           "#f7ffff",
@@ -409,10 +541,10 @@
       });
     else if (season === 2)
       s += repeat(35, () => {
-        const t = 0.13 + rnd() * 0.69;
+        const t2 = 0.13 + rnd() * 0.69;
         return oval(
-          22 + t * 212,
-          axis(t) + height(t, rnd() > 0.5 ? -1 : 1) * rnd() * 0.84,
+          22 + t2 * 212,
+          axis(t2) + height(t2, rnd() > 0.5 ? -1 : 1) * rnd() * 0.84,
           1 + rnd() * 2.5,
           1 + rnd() * 1.4,
           edge,
@@ -476,7 +608,7 @@
     if (["pine", "fern", "bamboo", "grass", "kelp", "acacia"].includes(type)) {
       const n = thin ? 17 : type === "bamboo" ? 4 : 10;
       return s + repeat(n, (i) => {
-        const t = i / n, x = 19 + 32 * t + 32 * t * t, y = 96 - 126 * t + 37 * t * t;
+        const t2 = i / n, x = 19 + 32 * t2 + 32 * t2 * t2, y = 96 - 126 * t2 + 37 * t2 * t2;
         return [-1, 1].map(
           (sign) => place(
             x,
@@ -484,7 +616,7 @@
             -5 + sign * 56,
             1,
             path(
-              "M0 0 Q" + pt(5, thin ? -4 : -14) + " " + pt(39 - 15 * t, -3) + " Q20 " + (thin ? 2 : 10) + " 0 0",
+              "M0 0 Q" + pt(5, thin ? -4 : -14) + " " + pt(39 - 15 * t2, -3) + " Q20 " + (thin ? 2 : 10) + " 0 0",
               "url(#@green)",
               "#31522a",
               0.6
@@ -983,10 +1115,10 @@
   function stepAt(distance, phase, stride = 18, duty = 0.61) {
     const u = ((distance / stride + phase) % 1 + 1) % 1;
     if (u < duty) return { x: stride * (duty / 2 - u), y: 0, stance: true };
-    const t = (u - duty) / (1 - duty);
+    const t2 = (u - duty) / (1 - duty);
     return {
-      x: stride * duty * (t * t * (3 - 2 * t) - 0.5),
-      y: -3.5 * Math.sin(Math.PI * t) ** 1.65,
+      x: stride * duty * (t2 * t2 * (3 - 2 * t2) - 0.5),
+      y: -3.5 * Math.sin(Math.PI * t2) ** 1.65,
       stance: false
     };
   }
@@ -1001,10 +1133,10 @@
     return Number.isFinite(value) && max > 0 && Number.isFinite(max) ? Math.min(1, Math.max(0, value / max)) : 0;
   }
   function looper(distance) {
-    const a = distance / 21, t = a - Math.floor(a);
+    const a = distance / 21, t2 = a - Math.floor(a);
     const ease = (x) => x * x * (3 - 2 * x);
-    const tail = 21 * Math.floor(a) + 21 * ease(Math.min(1, t * 2));
-    const head = 21 * Math.floor(a) + 37 + 21 * ease(Math.max(0, t * 2 - 1));
+    const tail = 21 * Math.floor(a) + 21 * ease(Math.min(1, t2 * 2));
+    const head = 21 * Math.floor(a) + 37 + 21 * ease(Math.max(0, t2 * 2 - 1));
     const arch = Math.sqrt(Math.max(0, 37 ** 2 - (head - tail) ** 2)) * 0.49;
     return Array.from({ length: 10 }, (_, i) => {
       const f = i / 9;
@@ -1086,10 +1218,10 @@
     const worm = a("insect") === "worm", demo = el.hasAttribute("controls");
     el.innerHTML = `<progress class="nu-native" max="${max}"></progress>
  <div class="nu-route" aria-hidden="true">${art("twig")}${art("vine")}<b></b><svg class="nu-walker" viewBox="-32 -54 64 54"></svg></div>
- <div class="nu-modify">${demo ? '<button type="button" class="nu-round" aria-label="\u51CF\u5C11\u8FDB\u5EA6">\u2212</button>' : ""}<output></output>${demo ? '<button type="button" class="nu-round" aria-label="\u589E\u52A0\u8FDB\u5EA6">+</button><button type="button" class="nu-run"></button>' : ""}</div>`;
+ <div class="nu-modify">${demo ? `<button type="button" class="nu-round" aria-label="${t("\u51CF\u5C11\u8FDB\u5EA6")}">\u2212</button>` : ""}<output></output>${demo ? `<button type="button" class="nu-round" aria-label="${t("\u589E\u52A0\u8FDB\u5EA6")}">+</button><button type="button" class="nu-run"></button>` : ""}</div>`;
     const meter = $("progress"), walker = $(".nu-walker"), route = $(".nu-route");
     const draw = insect(walker, worm);
-    meter.setAttribute("aria-label", a("label", "\u4EFB\u52A1\u8FDB\u5EA6"));
+    meter.setAttribute("aria-label", a("label", t("\u4EFB\u52A1\u8FDB\u5EA6")));
     let shown = 0, target = 0, frame2 = 0, running = false, prev = null, visible = false, px = 0, travel = 0;
     const run = $(".nu-run"), [minus, plus] = el.querySelectorAll("button");
     const step = Math.abs(+a("step", 10)) || 10;
@@ -1098,7 +1230,7 @@
       running = play;
       prev = null;
       if (run) {
-        run.textContent = play ? "\u6682\u505C" : "\u64AD\u653E";
+        run.textContent = play ? t("\u6682\u505C") : t("\u64AD\u653E");
         run.setAttribute("aria-pressed", play);
       }
       if (play) schedule();
@@ -1138,11 +1270,11 @@
       if (status() === "paused" || unknown || status() === "error") {
         meter.setAttribute(
           "aria-label",
-          a("label", "\u4EFB\u52A1\u8FDB\u5EA6") + "\uFF0C" + (unknown ? "\u5904\u7406\u4E2D" : status() === "error" ? "\u51FA\u9519" : "\u5DF2\u6682\u505C")
+          a("label", t("\u4EFB\u52A1\u8FDB\u5EA6")) + " \xB7 " + (unknown ? t("\u5904\u7406\u4E2D") : status() === "error" ? t("\u51FA\u9519") : t("\u5DF2\u6682\u505C"))
         );
       } else if (!running)
-        meter.setAttribute("aria-label", a("label", "\u4EFB\u52A1\u8FDB\u5EA6"));
-      const label = unknown ? "\u5904\u7406\u4E2D" : (status() === "error" ? "\u51FA\u9519 \xB7 " : status() === "paused" ? "\u5DF2\u6682\u505C \xB7 " : "") + (target === 1 ? 100 : Math.floor(target * 100 + 1e-8)) + "%";
+        meter.setAttribute("aria-label", a("label", t("\u4EFB\u52A1\u8FDB\u5EA6")));
+      const label = unknown ? t("\u5904\u7406\u4E2D") : (status() === "error" ? t("\u51FA\u9519") + " \xB7 " : status() === "paused" ? t("\u5DF2\u6682\u505C") + " \xB7 " : "") + (target === 1 ? 100 : Math.floor(target * 100 + 1e-8)) + "%";
       if ($("output").textContent !== label) $("output").textContent = label;
       route.style.setProperty("--level", target * 100 + "%");
       if (demo) {
@@ -1195,6 +1327,15 @@
         toggle(!running);
       };
     }
+    el.localize = () => {
+      if (run) {
+        run.textContent = running ? t("\u6682\u505C") : t("\u64AD\u653E");
+        minus.setAttribute("aria-label", t("\u51CF\u5C11\u8FDB\u5EA6"));
+        plus.setAttribute("aria-label", t("\u589E\u52A0\u8FDB\u5EA6"));
+      }
+      meter.setAttribute("aria-label", a("label", t("\u4EFB\u52A1\u8FDB\u5EA6")));
+      set(+el.value);
+    };
     const wake = () => {
       prev = null;
       if (!document.hidden) schedule();
@@ -1436,9 +1577,12 @@
       )
     ) / DAY;
   }
-  function monthGrid(n) {
+  function monthGrid(n, firstDay = 0) {
     const start = n - parts(n).day + 1;
-    return Array.from({ length: 42 }, (_, i) => start - parts(start).weekday + i);
+    return Array.from(
+      { length: 42 },
+      (_, i) => start - (parts(start).weekday - firstDay + 7) % 7 + i
+    );
   }
 
   // src/calendar.js
@@ -1452,6 +1596,18 @@
     close,
     position
   }) {
+    const locale2 = getLocale();
+    const firstDay = ["en", "ja", "ko"].includes(locale2) ? 6 : 0;
+    const dateFormat = (opts) => new Intl.DateTimeFormat(locale2, { timeZone: "UTC", ...opts });
+    const monthName = dateFormat({ month: "short" }), yearName = dateFormat({ year: "numeric" }), heading = dateFormat({ year: "numeric", month: "long" });
+    const full = dateFormat({ dateStyle: "long" }), short = dateFormat({ year: "numeric", month: "2-digit", day: "2-digit" });
+    const week = dateFormat({
+      weekday: ["zh-CN", "ja", "ko"].includes(locale2) ? "narrow" : "short"
+    });
+    const weekdays = Array.from(
+      { length: 7 },
+      (_, i) => week.format(Date.UTC(2024, 0, 1 + firstDay + i))
+    );
     const range = el.localName === "n-date-range";
     const min = parseDay(a("min")) ?? parseDay("1000-01-01");
     const max = Math.max(min, parseDay(a("max")) ?? parseDay("9999-12-31"));
@@ -1463,7 +1619,7 @@
     function save(fire) {
       const text = chosen.map(formatDay);
       display(
-        text.length ? range ? text.map((d) => d.slice(2).replaceAll("-", "/")).join(" \u2013 ") : text[0].replaceAll("-", " / ") : ""
+        text.length ? range ? short.formatRange(chosen[0] * 864e5, chosen[1] * 864e5) : short.format(chosen[0] * 864e5) : ""
       );
       commit(text.join(","), fire);
     }
@@ -1475,13 +1631,13 @@
     const nav2 = (dir, name) => `<button type="button" data-jump="${dir}" aria-label="${name}">${icon(dir < 0 ? "left" : "right")}</button>`;
     header.insertAdjacentHTML(
       "beforeend",
-      `<div class="nu-monthbar">${nav2(-1, "\u4E0A\u4E00\u9875")}<button type="button" class="nu-period" aria-live="polite"></button>${nav2(1, "\u4E0B\u4E00\u9875")}</div>`
+      `<div class="nu-monthbar">${nav2(-1, t("\u4E0A\u4E00\u9875"))}<button type="button" class="nu-period" aria-live="polite"></button>${nav2(1, t("\u4E0B\u4E00\u9875"))}</div>`
     );
     title.hidden = true;
     const period = header.querySelector(".nu-period");
     panel.insertAdjacentHTML(
       "beforeend",
-      `<div class="nu-cal-actions"><button type="button" data-clear>\u6E05\u7A7A</button><span aria-live="polite"></span><button type="button" data-now>\u4ECA\u5929</button></div>`
+      `<div class="nu-cal-actions"><button type="button" data-clear>${t("\u6E05\u7A7A")}</button><span aria-live="polite"></span><button type="button" data-now>${t("\u4ECA\u5929")}</button></div>`
     );
     const tip = panel.querySelector(".nu-cal-actions span");
     const now = panel.querySelector("[data-now]");
@@ -1490,10 +1646,10 @@
       const { year, month } = parts(cursor);
       const decade = Math.floor(year / 10) * 10;
       const days = view === "days";
-      period.textContent = days ? year + " \u5E74 " + (month + 1) + " \u6708" : view === "months" ? year + " \u5E74" : decade + " \u2013 " + (decade + 9);
+      period.textContent = days ? heading.format(cursor * 864e5) : view === "months" ? yearName.format(cursor * 864e5) : decade + " \u2013 " + (decade + 9);
       period.setAttribute(
         "aria-label",
-        period.textContent + "\uFF0C" + (days ? "\u9009\u62E9\u6708\u4EFD" : view === "months" ? "\u9009\u62E9\u5E74\u4EFD" : "\u8FD4\u56DE\u65E5\u5386")
+        period.textContent + " \xB7 " + (days ? t("\u9009\u62E9\u6708\u4EFD") : view === "months" ? t("\u9009\u62E9\u5E74\u4EFD") : t("\u8FD4\u56DE\u65E5\u5386"))
       );
       const bounds = days ? [
         cursor - parts(cursor).day + 1,
@@ -1504,27 +1660,27 @@
       ];
       header.querySelector('[data-jump="-1"]').disabled = bounds[0] <= min;
       header.querySelector('[data-jump="1"]').disabled = bounds[1] >= max;
-      tip.textContent = range ? anchor === null ? "\u9009\u62E9\u5F00\u59CB\u65E5\u671F" : "\u9009\u62E9\u7ED3\u675F\u65E5\u671F" : chosen.map(formatDay).join("");
+      tip.textContent = range ? anchor === null ? t("\u9009\u62E9\u5F00\u59CB\u65E5\u671F") : t("\u9009\u62E9\u7ED3\u675F\u65E5\u671F") : chosen.map((d) => short.format(d * 864e5)).join("");
       now.disabled = !inside(today);
       if (days) {
-        const cells = monthGrid(cursor).map((n) => {
+        const cells = monthGrid(cursor, firstDay).map((n) => {
           const d = parts(n), selected = anchor === null ? chosen.includes(n) : anchor === n;
           const between = range && anchor === null && n > chosen[0] && n < chosen[1];
           const iso = inside(n) ? formatDay(n) : "";
-          return `<td aria-selected="${selected || between}" class="${between ? "nu-between" : ""}"><button type="button" data-day="${iso}" aria-label="${iso || "\u4E0D\u53EF\u9009"}" tabindex="${n === cursor ? 0 : -1}" ${n === today ? 'aria-current="date"' : ""} ${inside(n) ? "" : "disabled"} class="${d.month !== month ? "nu-adjacent " : ""}${selected ? "nu-picked" : ""}">${d.day}</button></td>`;
+          return `<td aria-selected="${selected || between}" class="${between ? "nu-between" : ""}"><button type="button" data-day="${iso}" aria-label="${iso ? full.format(n * 864e5) : t("\u4E0D\u53EF\u9009")}" tabindex="${n === cursor ? 0 : -1}" ${n === today ? 'aria-current="date"' : ""} ${inside(n) ? "" : "disabled"} class="${d.month !== month ? "nu-adjacent " : ""}${selected ? "nu-picked" : ""}">${d.day}</button></td>`;
         });
         const rows = Array.from(
           { length: 6 },
           (_, i) => "<tr>" + cells.slice(i * 7, i * 7 + 7).join("") + "</tr>"
         );
-        body.innerHTML = `<table role="grid" aria-label="${period.textContent}" ${range ? 'aria-multiselectable="true"' : ""}><thead><tr>${[..."\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u65E5"].map((v) => '<th scope="col">' + v + "</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+        body.innerHTML = `<table role="grid" aria-label="${period.textContent}" ${range ? 'aria-multiselectable="true"' : ""}><thead><tr>${weekdays.map((v) => '<th scope="col">' + v + "</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
       } else {
         const months = view === "months";
         body.innerHTML = '<div class="nu-periods">' + Array.from({ length: months ? 12 : 10 }, (_, i) => {
           const start = Date.UTC(months ? year : decade + i, months ? i : 0, 1) / 864e5;
           const ok = shiftMonth(start, months ? 1 : 12) - 1 >= min && start <= max;
           const current = months ? i === month : decade + i === year;
-          return `<button type="button" data-period="${i}" tabindex="${current ? 0 : -1}" aria-pressed="${current}" ${ok ? "" : "disabled"}>${months ? art(["flake", "bud", "cherry", "marigold", "fern", "lotus", "sunflower", "sprig", "acorn", "maple", "cone", "flake"][i]) + (i + 1) + "\u6708" : decade + i}</button>`;
+          return `<button type="button" data-period="${i}" tabindex="${current ? 0 : -1}" aria-pressed="${current}" ${ok ? "" : "disabled"}>${months ? art(["flake", "bud", "cherry", "marigold", "fern", "lotus", "sunflower", "sprig", "acorn", "maple", "cone", "flake"][i]) + monthName.format(Date.UTC(year, i, 1)) : decade + i}</button>`;
         }).join("") + "</div>";
       }
       position();
@@ -1600,7 +1756,7 @@
       }
     };
     body.onkeydown = (e) => {
-      const { weekday } = parts(cursor);
+      const weekday = (parts(cursor).weekday - firstDay + 7) % 7;
       const stride = view === "days" ? 7 : 3;
       const jumps = {
         ArrowLeft: -1,
@@ -1765,16 +1921,16 @@
     return api;
   }
   function field(el, a, $) {
-    const type = el.localName.slice(2), label = a("label", a("placeholder", labels[type]));
+    const type = el.localName.slice(2), label = a("label", a("placeholder", t(labels[type])));
     const search = type === "search", text = ["input", "search", "textarea", "password"].includes(type);
     const hasPanel = !text || search;
     const isDate = type.startsWith("date");
     const material = search || type === "time" ? "water" : ["select", "menu", "multi-select", "cascader", "password"].includes(
       type
     ) ? "wood" : isDate ? "petal" : "leaf";
-    const placeholder = a("placeholder", a("label", labels[type]));
+    const placeholder = a("placeholder", a("label", t(labels[type])));
     const control = text ? type === "textarea" ? '<textarea rows="3"></textarea>' : `<input type="${type === "password" ? "password" : search ? "search" : "text"}">` : `<button type="button" class="nu-trigger"><span></span>${icon(isDate ? "calendar" : "down")}</button>`;
-    const more = search ? icon("search") : type === "password" ? `<button class="nu-reveal" type="button" aria-label="\u663E\u793A\u5BC6\u7801" aria-pressed="false">${icon("eye")}</button>` : "";
+    const more = search ? icon("search") : type === "password" ? `<button class="nu-reveal" type="button" aria-label="${t("\u663E\u793A\u5BC6\u7801")}" aria-pressed="false">${icon("eye")}</button>` : "";
     el.innerHTML = `<div class="nu-field">${frame(el.uid, material, draws[type])}${control}${more}</div>${type === "textarea" ? "<output></output>" : ""}`;
     const button = $("input,textarea,button");
     const needed = el.hasAttribute("required");
@@ -1789,7 +1945,7 @@
       const missing = needed && !v;
       el.formField?.setValidity(
         missing ? { valueMissing: true } : {},
-        missing ? "\u8BF7\u586B\u5199" + label : "",
+        missing ? t("\u8BF7\u586B\u5199") + " \xB7 " + label : "",
         button
       );
       if (fire && changed)
@@ -1804,7 +1960,10 @@
       const name = button.querySelector("span");
       name.textContent = value || placeholder;
       button.classList.toggle("nu-blank", !value);
-      button.setAttribute("aria-label", value ? label + "\uFF0C" + value : label);
+      button.setAttribute(
+        "aria-label",
+        value ? label + (getLocale() === "zh-CN" ? "\uFF0C" : ", ") + value : label
+      );
     }
     if (text) {
       button.placeholder = a("placeholder");
@@ -1823,7 +1982,7 @@
         reveal.onclick = () => {
           const show = button.type === "password";
           button.type = show ? "text" : "password";
-          reveal.setAttribute("aria-label", show ? "\u9690\u85CF\u5BC6\u7801" : "\u663E\u793A\u5BC6\u7801");
+          reveal.setAttribute("aria-label", show ? t("\u9690\u85CF\u5BC6\u7801") : t("\u663E\u793A\u5BC6\u7801"));
           reveal.setAttribute("aria-pressed", show);
           button.focus();
         };
@@ -1893,13 +2052,13 @@
     const initial = a("value") || (type === "select" && !a("placeholder") ? all[0] || "" : "");
     let selected = multi ? values(initial).filter((v) => all.includes(v)) : all.includes(initial) ? [initial] : [];
     function save(fire) {
-      const text = cascade ? selected.join("").replaceAll("/", " \u203A ") : selected.join("\u3001");
+      const text = cascade ? selected.join("").replaceAll("/", " \u203A ") : selected.join(["ja", "zh-CN"].includes(getLocale()) ? "\u3001" : ", ");
       if (type === "select" && a("images")) {
         const chosen = specimens2.get(selected[0]) || "acorn";
         el.querySelector(".nu-sprig").lastElementChild.outerHTML = art(chosen);
       }
       display(
-        multi && text.length > 12 ? selected[0] + " \u7B49 " + selected.length + " \u9879" : text
+        multi && text.length > 12 ? t("\u5DF2\u9009 {n} \u9879").replace("{n}", selected.length) : text
       );
       commit(selected.join(","), fire);
     }
@@ -1907,7 +2066,7 @@
     if (multi) {
       panel.insertAdjacentHTML(
         "beforeend",
-        '<div class="nu-cal-actions"><button type="button">\u6E05\u7A7A</button><span aria-live="polite"></span><button type="button">\u5B8C\u6210</button></div>'
+        `<div class="nu-cal-actions"><button type="button">${t("\u6E05\u7A7A")}</button><span aria-live="polite"></span><button type="button">${t("\u5B8C\u6210")}</button></div>`
       );
       const actions = panel.lastElementChild;
       actions.firstElementChild.onclick = () => {
@@ -1968,14 +2127,16 @@
       ) : all;
       if (cascade) title.textContent = path2.join(" \u203A ") || label;
       if (multi)
-        panel.querySelector(".nu-cal-actions span").textContent = "\u5DF2\u9009 " + selected.length + " \u9879";
+        panel.querySelector(".nu-cal-actions span").textContent = t(
+          "\u5DF2\u9009 {n} \u9879"
+        ).replace("{n}", selected.length);
       const chosen = search ? button.value : selected[0];
       body.innerHTML = matches.map((v, i) => {
         const back = cascade && v === "..";
         const on = search ? v === chosen : selected.includes(prefix + v);
         const child = cascade && !back && !all.includes(prefix + v);
-        return `<button type="button" id="${el.uid}-o-${i}" ${list ? 'role="option" aria-selected="' + on + '" tabindex="-1"' : ""} class="nu-option ${on ? "nu-picked" : ""}" style="--order:${Math.min(6, i)}">${back ? icon("left") : art(specimens2.get(prefix + v) || names[i % names.length])}<span>${back ? "\u8FD4\u56DE\u4E0A\u7EA7" : esc(v)}</span>${child ? icon("right") : on ? icon("check") : ""}</button>`;
-      }).join("") || '<div class="nu-empty" role="status">\u6CA1\u6709\u5339\u914D\u7684\u9009\u9879</div>';
+        return `<button type="button" id="${el.uid}-o-${i}" ${list ? 'role="option" aria-selected="' + on + '" tabindex="-1"' : ""} class="nu-option ${on ? "nu-picked" : ""}" style="--order:${Math.min(6, i)}">${back ? icon("left") : art(specimens2.get(prefix + v) || names[i % names.length])}<span>${back ? t("\u8FD4\u56DE\u4E0A\u7EA7") : esc(v)}</span>${child ? icon("right") : on ? icon("check") : ""}</button>`;
+      }).join("") || `<div class="nu-empty" role="status">${t("\u6CA1\u6709\u5339\u914D\u7684\u9009\u9879")}</div>`;
       items = [...body.querySelectorAll("button")];
       items.forEach((node, i) => {
         if (list) node.onmousedown = (e) => e.preventDefault();
@@ -2066,7 +2227,7 @@
     };
     if (saved && Number(saved.slice(3)) % step) saved = "";
     save(saved, false);
-    const groups = ["\u5C0F\u65F6", "\u5206\u949F"];
+    const groups = [t("\u5C0F\u65F6"), t("\u5206\u949F")];
     body.classList.add("nu-clock");
     body.innerHTML = groups.map(
       (label, i) => `<div><b>${label}</b><div role="group" aria-label="${label}">${Array.from({ length: i ? Math.ceil(60 / step) : 24 }, (_, n) => `<button type="button">${two(i ? n * step : n)}</button>`).join("")}</div></div>`
@@ -2097,7 +2258,7 @@
     });
     panel.insertAdjacentHTML(
       "beforeend",
-      '<div class="nu-cal-actions"><button type="button">\u6E05\u7A7A</button><button type="button">\u786E\u5B9A</button></div>'
+      `<div class="nu-cal-actions"><button type="button">${t("\u6E05\u7A7A")}</button><button type="button">${t("\u786E\u5B9A")}</button></div>`
     );
     panel.lastElementChild.firstElementChild.onclick = () => {
       close(true);
@@ -2159,7 +2320,7 @@
     const options2 = values(a("options"));
     if (!options2.length) return;
     el.setAttribute("role", "radiogroup");
-    el.setAttribute("aria-label", a("label", "\u5206\u6BB5\u9009\u62E9"));
+    el.setAttribute("aria-label", a("label", t("\u5206\u6BB5\u9009\u62E9")));
     el.innerHTML = options2.map(
       (text, i) => `<button type="button" role="radio">${art(specimens[i % 6])}${esc(text)}</button>`
     ).join("");
@@ -2188,7 +2349,7 @@
   }
   function pin(el, a, $) {
     const size = Math.min(8, Math.max(3, Math.floor(+a("length")) || 6));
-    el.innerHTML = `<input inputmode="numeric" autocomplete="one-time-code" aria-label="${esc(a("label", "\u9A8C\u8BC1\u7801"))}" pattern="[0-9]{${size}}" ${el.hasAttribute("required") ? "required" : ""}>` + Array.from(
+    el.innerHTML = `<input inputmode="numeric" autocomplete="one-time-code" aria-label="${esc(a("label", t("\u9A8C\u8BC1\u7801")))}" pattern="[0-9]{${size}}" ${el.hasAttribute("required") ? "required" : ""}>` + Array.from(
       { length: size },
       () => `<span aria-hidden="true">${art("log")}<b></b></span>`
     ).join("");
@@ -2215,7 +2376,7 @@
       el.formField?.setFormValue(v);
       el.formField?.setValidity(
         input.validity.valid ? {} : { customError: true },
-        "\u8BF7\u8F93\u5165 " + size + " \u4F4D\u6570\u5B57",
+        t("\u8BF7\u8F93\u5165 {n} \u4F4D\u6570\u5B57").replace("{n}", size),
         input
       );
       caret();
@@ -2232,7 +2393,7 @@
   function transfer(el, a, $) {
     const options2 = values(a("options"));
     const saved = new Set(values(a("value")));
-    el.innerHTML = `<div role="group" aria-label="\u53EF\u9009"><b>\u53EF\u9009</b></div><section><button type="button" aria-label="\u79FB\u5165">${icon("right")}</button><button type="button" aria-label="\u79FB\u51FA">${icon("left")}</button></section><div role="group" aria-label="\u5DF2\u9009"><b>\u5DF2\u9009</b></div>`;
+    el.innerHTML = `<div role="group" aria-label="${t("\u53EF\u9009")}"><b>${t("\u53EF\u9009")}</b></div><section><button type="button" aria-label="${t("\u79FB\u5165")}">${icon("right")}</button><button type="button" aria-label="${t("\u79FB\u51FA")}">${icon("left")}</button></section><div role="group" aria-label="${t("\u5DF2\u9009")}"><b>${t("\u5DF2\u9009")}</b></div>`;
     const cols = [el.firstElementChild, el.lastElementChild];
     const actions = [...el.querySelectorAll("button")];
     const selected = (col) => [...col.querySelectorAll("input:checked")];
@@ -2269,8 +2430,8 @@
     update();
   }
   function upload(el, a, $) {
-    const label = a("label", "\u9009\u62E9\u6587\u4EF6");
-    el.innerHTML = `<label>${art("fern")}<input type="file" aria-label="${esc(label)}" accept="${esc(a("accept"))}" ${el.hasAttribute("required") ? "required" : ""}><span></span></label><button type="button" aria-label="\u79FB\u9664\u6587\u4EF6">${icon("x")}</button>`;
+    let label = a("label", t("\u9009\u62E9\u6587\u4EF6"));
+    el.innerHTML = `<label>${art("fern")}<input type="file" aria-label="${esc(label)}" accept="${esc(a("accept"))}" ${el.hasAttribute("required") ? "required" : ""}><span></span></label><button type="button" aria-label="${t("\u79FB\u9664\u6587\u4EF6")}">${icon("x")}</button>`;
     const input = $("input"), clear = $("button");
     const update = () => {
       const file = input.files[0];
@@ -2279,7 +2440,7 @@
       el.formField?.setFormValue(file || null);
       el.formField?.setValidity(
         input.validity.valid ? {} : { valueMissing: true },
-        "\u8BF7\u9009\u62E9\u6587\u4EF6",
+        t("\u8BF7\u9009\u62E9\u6587\u4EF6"),
         input
       );
     };
@@ -2288,6 +2449,12 @@
       update();
       input.focus();
       el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    el.localize = () => {
+      label = a("label", t("\u9009\u62E9\u6587\u4EF6"));
+      input.setAttribute("aria-label", label);
+      clear.setAttribute("aria-label", t("\u79FB\u9664\u6587\u4EF6"));
+      update();
     };
     input.oninput = input.onchange = update;
     update();
@@ -2299,7 +2466,7 @@
     ).join("") + "</ol>";
   }
   function alertBox(el, a, $) {
-    el.innerHTML = `<div role="status">${art("marigold")}<span>${esc(a("message", "\u8BB0\u5F55\u5DF2\u4FDD\u5B58"))}</span><button type="button" aria-label="\u5173\u95ED">${icon("x")}</button></div><button type="button" hidden>\u91CD\u65B0\u663E\u793A</button>`;
+    el.innerHTML = `<div role="status">${art("marigold")}<span>${esc(a("message", t("\u8BB0\u5F55\u5DF2\u4FDD\u5B58")))}</span><button type="button" aria-label="${t("\u5173\u95ED")}">${icon("x")}</button></div><button type="button" hidden>${t("\u91CD\u65B0\u663E\u793A")}</button>`;
     const box = $("div"), again = el.lastElementChild;
     $("div button").onclick = () => {
       box.hidden = true;
@@ -2386,6 +2553,7 @@
         disconnectedCallback() {
           this.cleanup?.();
           this.cleanup = null;
+          this.localize = null;
           this.closePanel = null;
           this.mounted = false;
         }
@@ -2499,6 +2667,11 @@
     toastTimer = setTimeout(() => toast.classList.remove("visible"), 2200);
   }
   window.Senyu = {
+    setLocale,
+    getLocale,
+    languages,
+    resolveLocale,
+    t,
     environments,
     seasons,
     habitat,
@@ -2536,14 +2709,14 @@
   });
   define("switch", (el, a, $) => {
     el.innerHTML = `<label class="nu-choice">
-      <input type="checkbox" role="switch" aria-label="${esc(a("label", "\u5F00\u5173"))}">
+      <input type="checkbox" role="switch" aria-label="${esc(a("label", t("\u5F00\u5173")))}">
       <span class="nu-track">${art("wood", "nu-wood")}${art("moss", "nu-moss")}${art("ladybug", "nu-rock")}</span>
       <span class="nu-label"></span></label>`;
     const input = $("input");
     input.checked = el.checked;
     function paint() {
       el.update(input.checked);
-      $(".nu-label").textContent = input.checked ? a("on", "\u5F00\u542F") : a("off", "\u5173\u95ED");
+      $(".nu-label").textContent = input.checked ? a("on", t("\u5F00\u542F")) : a("off", getLocale() === "zh-CN" ? t("\u5173\u95ED") : t("\u5173\u6001"));
     }
     input.onchange = () => {
       paint();
@@ -2572,7 +2745,7 @@
     el.innerHTML = `<div class="nu-slider">
       <div class="nu-rail">${art("twig")}${art("vine")}${art("accent", "nu-tip")}</div>
       <span class="nu-thumb">${art("dew")}<output></output></span>
-      <input type="range" min="${min}" max="${max}" step="${+a("step", 1)}" value="${+a("value", 50)}" aria-label="${esc(a("label", "\u6570\u503C"))}">
+      <input type="range" min="${min}" max="${max}" step="${+a("step", 1)}" value="${+a("value", 50)}" aria-label="${esc(a("label", t("\u6570\u503C")))}">
       <span class="nu-scale"><span>${min}</span><span>${max}</span></span>
     </div>`;
     const input = $("input");
@@ -2631,7 +2804,7 @@
   });
   define("rate", (el, a, $) => {
     const max = Math.floor(clamp(+a("max", 5) || 5, 1, 10)), initial = clamp(+a("value", 0), 0, max);
-    el.innerHTML = `<div class="nu-rating">${Array.from({ length: max }, (_, i) => `<button type="button" aria-label="${i + 1} \u5206" aria-pressed="false">${art("acorn")}</button>`).join("")}</div><output class="nu-label"></output>`;
+    el.innerHTML = `<div class="nu-rating">${Array.from({ length: max }, (_, i) => `<button type="button" aria-label="${i + 1} / ${max}" aria-pressed="false">${art("acorn")}</button>`).join("")}</div><output class="nu-label"></output>`;
     const nuts = [...el.querySelectorAll("button")];
     function preview(n) {
       nuts.forEach((btn, i) => btn.classList.toggle("ripe", i < n));
@@ -2665,7 +2838,7 @@
     choose(initial);
   });
   define("scroll", (el, a, $) => {
-    el.innerHTML = `<section class="nu-reading" tabindex="0" aria-label="${esc(a("label", "\u6EDA\u52A8\u5185\u5BB9"))}">${el.source}</section>
+    el.innerHTML = `<section class="nu-reading" tabindex="0" aria-label="${esc(a("label", t("\u6EDA\u52A8\u5185\u5BB9")))}">${el.source}</section>
       <div class="nu-stem" aria-hidden="true">${art("twig")}${art("acorn")}</div>`;
     const pane = $("section"), stem = $(".nu-stem");
     function move() {
@@ -2707,7 +2880,7 @@
   ].forEach((name) => define(name, field));
   define("number", (el, a, $) => {
     const min = +a("min", 0), max = +a("max", 8);
-    el.innerHTML = `<div class="nu-colony"></div><div class="nu-modify">${stepButton("minus", "\u51CF\u5C11")}<output aria-live="polite"></output>${stepButton("plus", "\u589E\u52A0")}</div>`;
+    el.innerHTML = `<div class="nu-colony"></div><div class="nu-modify">${stepButton("minus", t("\u51CF\u5C11"))}<output aria-live="polite"></output>${stepButton("plus", t("\u589E\u52A0"))}</div>`;
     const [minus, plus] = el.querySelectorAll("button");
     function set(n, fire) {
       const v = clamp(n, min, max);
@@ -2741,7 +2914,7 @@
     ];
     function draw(fire) {
       el.innerHTML = active2.map(
-        (v) => `<button type="button" aria-label="\u79FB\u9664${esc(v)}">${art("berry")}${esc(v)}${icon("x")}</button>`
+        (v) => `<button type="button" aria-label="${t("\u79FB\u9664")} ${esc(v)}">${art("berry")}${esc(v)}${icon("x")}</button>`
       ).join("");
       el.querySelectorAll("button").forEach(
         (btn, i) => btn.onclick = () => {
@@ -2750,7 +2923,7 @@
         }
       );
       if (active2.length < choices2.length) {
-        el.insertAdjacentHTML("beforeend", stepButton("plus", "\u6DFB\u52A0\u6807\u7B7E"));
+        el.insertAdjacentHTML("beforeend", stepButton("plus", t("\u6DFB\u52A0\u6807\u7B7E")));
         $(".nu-round").onclick = () => {
           active2.push(choices2.find((v) => !active2.includes(v)));
           active2.sort((a2, b) => choices2.indexOf(a2) - choices2.indexOf(b));
@@ -2765,10 +2938,10 @@
     const total = Math.floor(clamp(+a("total", 5), 1, 999));
     function draw(n, fire) {
       const v = Math.floor(clamp(n, 1, total)), start = clamp(v - 1, 1, Math.max(1, total - 2));
-      el.innerHTML = stepButton("left", "\u4E0A\u4E00\u9875") + Array.from(
+      el.innerHTML = stepButton("left", t("\u4E0A\u4E00\u9875")) + Array.from(
         { length: Math.min(3, total) },
         (_, idx) => `<button type="button" aria-current="${idx + start === v ? "page" : "false"}">${art("pebble")}${start + idx}</button>`
-      ).join("") + stepButton("right", "\u4E0B\u4E00\u9875");
+      ).join("") + stepButton("right", t("\u4E0B\u4E00\u9875"));
       const buttons = el.querySelectorAll("button");
       buttons[0].disabled = v === 1;
       buttons[buttons.length - 1].disabled = v === total;
@@ -2825,7 +2998,7 @@
   };
   ["tabs", "steps", "crumb"].forEach((name) => define(name, nav));
   define("collapse", (el, a, $) => {
-    el.innerHTML = `<details><summary>${art("fern")}${esc(a("label", "\u5C55\u5F00"))}${icon("down")}</summary><div>${el.source}</div></details>`;
+    el.innerHTML = `<details><summary>${art("fern")}${esc(a("label", t("\u5C55\u5F00")))}${icon("down")}</summary><div>${el.source}</div></details>`;
     const details = $("details");
     details.open = el.hasAttribute("open");
     details.ontoggle = () => {
@@ -2844,7 +3017,7 @@
   define("carousel", (el, a, $) => {
     const items = options(a);
     const images = a("images", "blue,orange,fern").split(",").filter((k) => /^[a-z]+$/.test(k));
-    el.innerHTML = stepButton("left", "\u524D\u4E00\u4E2A") + '<figure aria-live="polite"></figure>' + stepButton("right", "\u540E\u4E00\u4E2A");
+    el.innerHTML = stepButton("left", t("\u524D\u4E00\u4E2A")) + '<figure aria-live="polite"></figure>' + stepButton("right", t("\u540E\u4E00\u4E2A"));
     const [prev, next] = el.querySelectorAll("button");
     function show(i, dir) {
       const frame2 = $("figure");
@@ -2882,15 +3055,15 @@
     function show(n, fire) {
       $("b").textContent = n;
       $("b").hidden = !n;
-      $("output").textContent = n ? "\u65B0\u6D88\u606F \xB7 " + n : "\u5168\u90E8\u5DF2\u8BFB";
-      $("button").setAttribute("aria-label", n ? "\u6807\u4E3A\u5DF2\u8BFB" : "\u6062\u590D\u672A\u8BFB");
+      $("output").textContent = n ? t("\u65B0\u6D88\u606F") + " \xB7 " + n : t("\u5168\u90E8\u5DF2\u8BFB");
+      $("button").setAttribute("aria-label", n ? t("\u6807\u4E3A\u5DF2\u8BFB") : t("\u6062\u590D\u672A\u8BFB"));
       el.update(n, fire);
     }
     $("button").onclick = () => show(+el.value ? 0 : count, "change");
     show(+a("value", count));
   });
   define("tree", (el, a) => {
-    el.innerHTML = `<details open><summary>${icon("down")}${art("bud")}${esc(a("label", "\u81EA\u7136\u7B14\u8BB0"))}</summary><div>${options(
+    el.innerHTML = `<details open><summary>${icon("down")}${art("bud")}${esc(a("label", t("\u81EA\u7136\u7B14\u8BB0")))}</summary><div>${options(
       a
     ).map((v) => `<button type="button">${art("seed")}${esc(v)}</button>`).join("")}</div></details>`;
     const nodes = el.querySelectorAll("button");
@@ -2904,7 +3077,7 @@
     select(a("value", options(a)[0]));
   });
   function popover(el, a, $) {
-    el.innerHTML = `<button type="button" class="nu-opener" aria-expanded="false" aria-describedby="${el.uid}">${art("mushroom")}${esc(a("label", "\u6253\u5F00"))}</button><div role="tooltip" class="nu-float" id="${el.uid}" hidden>${el.source}</div>`;
+    el.innerHTML = `<button type="button" class="nu-opener" aria-expanded="false" aria-describedby="${el.uid}">${art("mushroom")}${esc(a("label", t("\u6253\u5F00")))}</button><div role="tooltip" class="nu-float" id="${el.uid}" hidden>${el.source}</div>`;
     const opener = $(".nu-opener"), panel = $(".nu-float");
     function open(flag) {
       panel.hidden = !flag;
@@ -2945,19 +3118,19 @@
   }
   define("tooltip", popover);
   define("toast", (el, a, $) => {
-    el.innerHTML = `<button type="button" class="nu-opener">${art("marigold")}${esc(a("label", "\u663E\u793A\u63D0\u793A"))}</button>`;
+    el.innerHTML = `<button type="button" class="nu-opener">${art("marigold")}${esc(a("label", t("\u663E\u793A\u63D0\u793A")))}</button>`;
     $("button").onclick = () => {
       burst($("button"), "daisy", 5);
-      notify(a("message", "\u5DF2\u5B8C\u6210"), "marigold");
+      notify(a("message", t("\u5DF2\u5B8C\u6210")), "marigold");
     };
   });
   function overlay(el, a, $) {
     const drawer = el.localName === "n-drawer";
-    const title = esc(a("label", "\u6253\u5F00"));
+    const title = esc(a("label", t("\u6253\u5F00")));
     el.innerHTML = `<button type="button" class="nu-opener" aria-haspopup="dialog">${art(drawer ? "fern" : "seed")}${title}${icon(drawer ? "panel" : "expand")}</button>
       <dialog aria-label="${title}" class="nu-overlay">
-        <div class="nu-overlay-body">${stepButton("x", "\u5173\u95ED")}${art(drawer ? "fern" : "seed")}<h3>${title}</h3>
-        <div>${el.source}</div><button type="button" class="nu-opener">${esc(a("confirm", "\u77E5\u9053\u4E86"))}</button></div>
+        <div class="nu-overlay-body">${stepButton("x", t("\u5173\u95ED"))}${art(drawer ? "fern" : "seed")}<h3>${title}</h3>
+        <div>${el.source}</div><button type="button" class="nu-opener">${esc(a("confirm", t("\u77E5\u9053\u4E86")))}</button></div>
       </dialog>`;
     const panel = $("dialog");
     $(".nu-opener").onclick = () => panel.showModal();
@@ -2973,10 +3146,10 @@
   ["dialog", "drawer"].forEach((name) => define(name, overlay));
   function pending(el, a, $) {
     const flower2 = el.localName === "n-loading";
-    el.innerHTML = `<button type="button" aria-label="\u91CD\u64AD\u52A0\u8F7D\u52A8\u753B">
+    el.innerHTML = `<button type="button" aria-label="${t("\u91CD\u64AD\u52A0\u8F7D\u52A8\u753B")}">
       <span class="nu-busy">${flower2 ? '<span class="nu-swarm">' + art("fern") + "<i></i><i></i><i></i></span>" : "<i></i><i></i><i></i>"}</span>
-      <span class="nu-complete" hidden>${flower2 ? art("seed") : art("bud")}${esc(a("label", "\u52A0\u8F7D\u5B8C\u6210"))}</span>
-      <span class="nu-again">${icon("reset")}\u91CD\u64AD</span></button>`;
+      <span class="nu-complete" hidden>${flower2 ? art("seed") : art("bud")}${esc(a("label", t("\u52A0\u8F7D\u5B8C\u6210")))}</span>
+      <span class="nu-again">${icon("reset")}${t("\u91CD\u64AD")}</span></button>`;
     let timer;
     const stop = () => {
       $(".nu-busy").hidden = true;

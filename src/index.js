@@ -1,3 +1,4 @@
+import { setLocale, languages, resolveLocale, t, getLocale } from "./locale.js";
 import { environments, seasons, habitat } from "./habitats.js";
 import { art, svgArt, setScene, currentHabitat } from "./botany.js";
 import { progress, motion, flexibleLeaf, pond } from "./motion.js";
@@ -79,6 +80,7 @@ function define(name, mount) {
       disconnectedCallback() {
         this.cleanup?.();
         this.cleanup = null;
+        this.localize = null;
         this.closePanel = null;
         this.mounted = false;
       }
@@ -196,8 +198,24 @@ function notify(text, kind = "seed") {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2200);
 }
-export { environments, seasons, setScene, currentHabitat, notify, motion };
+export {
+  setLocale,
+  getLocale,
+  languages,
+  resolveLocale,
+  environments,
+  seasons,
+  setScene,
+  currentHabitat,
+  notify,
+  motion,
+};
 window.Senyu = {
+  setLocale,
+  getLocale,
+  languages,
+  resolveLocale,
+  t,
   environments,
   seasons,
   habitat,
@@ -235,7 +253,7 @@ define("button", (el, a, $) => {
 });
 define("switch", (el, a, $) => {
   el.innerHTML = `<label class="nu-choice">
-      <input type="checkbox" role="switch" aria-label="${esc(a("label", "开关"))}">
+      <input type="checkbox" role="switch" aria-label="${esc(a("label", t("开关")))}">
       <span class="nu-track">${art("wood", "nu-wood")}${art("moss", "nu-moss")}${art("ladybug", "nu-rock")}</span>
       <span class="nu-label"></span></label>`;
   const input = $("input");
@@ -243,8 +261,8 @@ define("switch", (el, a, $) => {
   function paint() {
     el.update(input.checked);
     $(".nu-label").textContent = input.checked
-      ? a("on", "开启")
-      : a("off", "关闭");
+      ? a("on", t("开启"))
+      : a("off", getLocale() === "zh-CN" ? t("关闭") : t("关态"));
   }
   input.onchange = () => {
     paint();
@@ -274,7 +292,7 @@ define("slider", (el, a, $) => {
   el.innerHTML = `<div class="nu-slider">
       <div class="nu-rail">${art("twig")}${art("vine")}${art("accent", "nu-tip")}</div>
       <span class="nu-thumb">${art("dew")}<output></output></span>
-      <input type="range" min="${min}" max="${max}" step="${+a("step", 1)}" value="${+a("value", 50)}" aria-label="${esc(a("label", "数值"))}">
+      <input type="range" min="${min}" max="${max}" step="${+a("step", 1)}" value="${+a("value", 50)}" aria-label="${esc(a("label", t("数值")))}">
       <span class="nu-scale"><span>${min}</span><span>${max}</span></span>
     </div>`;
   const input = $("input");
@@ -341,7 +359,7 @@ define("radio", (el, a) => {
 define("rate", (el, a, $) => {
   const max = Math.floor(clamp(+a("max", 5) || 5, 1, 10)),
     initial = clamp(+a("value", 0), 0, max);
-  el.innerHTML = `<div class="nu-rating">${Array.from({ length: max }, (_, i) => `<button type="button" aria-label="${i + 1} 分" aria-pressed="false">${art("acorn")}</button>`).join("")}</div><output class="nu-label"></output>`;
+  el.innerHTML = `<div class="nu-rating">${Array.from({ length: max }, (_, i) => `<button type="button" aria-label="${i + 1} / ${max}" aria-pressed="false">${art("acorn")}</button>`).join("")}</div><output class="nu-label"></output>`;
   const nuts = [...el.querySelectorAll("button")];
   function preview(n) {
     nuts.forEach((btn, i) => btn.classList.toggle("ripe", i < n));
@@ -378,7 +396,7 @@ define("rate", (el, a, $) => {
 });
 
 define("scroll", (el, a, $) => {
-  el.innerHTML = `<section class="nu-reading" tabindex="0" aria-label="${esc(a("label", "滚动内容"))}">${el.source}</section>
+  el.innerHTML = `<section class="nu-reading" tabindex="0" aria-label="${esc(a("label", t("滚动内容")))}">${el.source}</section>
       <div class="nu-stem" aria-hidden="true">${art("twig")}${art("acorn")}</div>`;
   const pane = $("section"),
     stem = $(".nu-stem");
@@ -425,7 +443,7 @@ define("progress", progress);
 define("number", (el, a, $) => {
   const min = +a("min", 0),
     max = +a("max", 8);
-  el.innerHTML = `<div class="nu-colony"></div><div class="nu-modify">${stepButton("minus", "减少")}<output aria-live="polite"></output>${stepButton("plus", "增加")}</div>`;
+  el.innerHTML = `<div class="nu-colony"></div><div class="nu-modify">${stepButton("minus", t("减少"))}<output aria-live="polite"></output>${stepButton("plus", t("增加"))}</div>`;
   const [minus, plus] = el.querySelectorAll("button");
   function set(n, fire) {
     const v = clamp(n, min, max);
@@ -464,7 +482,7 @@ define("tags", (el, a, $) => {
     el.innerHTML = active
       .map(
         (v) =>
-          `<button type="button" aria-label="移除${esc(v)}">${art("berry")}${esc(v)}${icon("x")}</button>`,
+          `<button type="button" aria-label="${t("移除")} ${esc(v)}">${art("berry")}${esc(v)}${icon("x")}</button>`,
       )
       .join("");
     el.querySelectorAll("button").forEach(
@@ -475,7 +493,7 @@ define("tags", (el, a, $) => {
         }),
     );
     if (active.length < choices.length) {
-      el.insertAdjacentHTML("beforeend", stepButton("plus", "添加标签"));
+      el.insertAdjacentHTML("beforeend", stepButton("plus", t("添加标签")));
       $(".nu-round").onclick = () => {
         active.push(choices.find((v) => !active.includes(v)));
         active.sort((a, b) => choices.indexOf(a) - choices.indexOf(b));
@@ -492,13 +510,13 @@ define("pages", (el, a) => {
     const v = Math.floor(clamp(n, 1, total)),
       start = clamp(v - 1, 1, Math.max(1, total - 2));
     el.innerHTML =
-      stepButton("left", "上一页") +
+      stepButton("left", t("上一页")) +
       Array.from(
         { length: Math.min(3, total) },
         (_, idx) =>
           `<button type="button" aria-current="${idx + start === v ? "page" : "false"}">${art("pebble")}${start + idx}</button>`,
       ).join("") +
-      stepButton("right", "下一页");
+      stepButton("right", t("下一页"));
     const buttons = el.querySelectorAll("button");
     buttons[0].disabled = v === 1;
     buttons[buttons.length - 1].disabled = v === total;
@@ -568,7 +586,7 @@ const nav = (el, a, $) => {
 };
 ["tabs", "steps", "crumb"].forEach((name) => define(name, nav));
 define("collapse", (el, a, $) => {
-  el.innerHTML = `<details><summary>${art("fern")}${esc(a("label", "展开"))}${icon("down")}</summary><div>${el.source}</div></details>`;
+  el.innerHTML = `<details><summary>${art("fern")}${esc(a("label", t("展开")))}${icon("down")}</summary><div>${el.source}</div></details>`;
   const details = $("details");
   details.open = el.hasAttribute("open");
   details.ontoggle = () => {
@@ -590,9 +608,9 @@ define("carousel", (el, a, $) => {
     .split(",")
     .filter((k) => /^[a-z]+$/.test(k));
   el.innerHTML =
-    stepButton("left", "前一个") +
+    stepButton("left", t("前一个")) +
     '<figure aria-live="polite"></figure>' +
-    stepButton("right", "后一个");
+    stepButton("right", t("后一个"));
   const [prev, next] = el.querySelectorAll("button");
   function show(i, dir) {
     const frame = $("figure");
@@ -635,15 +653,15 @@ define("badge", (el, a, $) => {
   function show(n, fire) {
     $("b").textContent = n;
     $("b").hidden = !n;
-    $("output").textContent = n ? "新消息 · " + n : "全部已读";
-    $("button").setAttribute("aria-label", n ? "标为已读" : "恢复未读");
+    $("output").textContent = n ? t("新消息") + " · " + n : t("全部已读");
+    $("button").setAttribute("aria-label", n ? t("标为已读") : t("恢复未读"));
     el.update(n, fire);
   }
   $("button").onclick = () => show(+el.value ? 0 : count, "change");
   show(+a("value", count));
 });
 define("tree", (el, a) => {
-  el.innerHTML = `<details open><summary>${icon("down")}${art("bud")}${esc(a("label", "自然笔记"))}</summary><div>${options(
+  el.innerHTML = `<details open><summary>${icon("down")}${art("bud")}${esc(a("label", t("自然笔记")))}</summary><div>${options(
     a,
   )
     .map((v) => `<button type="button">${art("seed")}${esc(v)}</button>`)
@@ -659,7 +677,7 @@ define("tree", (el, a) => {
   select(a("value", options(a)[0]));
 });
 function popover(el, a, $) {
-  el.innerHTML = `<button type="button" class="nu-opener" aria-expanded="false" aria-describedby="${el.uid}">${art("mushroom")}${esc(a("label", "打开"))}</button><div role="tooltip" class="nu-float" id="${el.uid}" hidden>${el.source}</div>`;
+  el.innerHTML = `<button type="button" class="nu-opener" aria-expanded="false" aria-describedby="${el.uid}">${art("mushroom")}${esc(a("label", t("打开")))}</button><div role="tooltip" class="nu-float" id="${el.uid}" hidden>${el.source}</div>`;
   const opener = $(".nu-opener"),
     panel = $(".nu-float");
   function open(flag) {
@@ -701,19 +719,19 @@ function popover(el, a, $) {
 }
 define("tooltip", popover);
 define("toast", (el, a, $) => {
-  el.innerHTML = `<button type="button" class="nu-opener">${art("marigold")}${esc(a("label", "显示提示"))}</button>`;
+  el.innerHTML = `<button type="button" class="nu-opener">${art("marigold")}${esc(a("label", t("显示提示")))}</button>`;
   $("button").onclick = () => {
     burst($("button"), "daisy", 5);
-    notify(a("message", "已完成"), "marigold");
+    notify(a("message", t("已完成")), "marigold");
   };
 });
 function overlay(el, a, $) {
   const drawer = el.localName === "n-drawer";
-  const title = esc(a("label", "打开"));
+  const title = esc(a("label", t("打开")));
   el.innerHTML = `<button type="button" class="nu-opener" aria-haspopup="dialog">${art(drawer ? "fern" : "seed")}${title}${icon(drawer ? "panel" : "expand")}</button>
       <dialog aria-label="${title}" class="nu-overlay">
-        <div class="nu-overlay-body">${stepButton("x", "关闭")}${art(drawer ? "fern" : "seed")}<h3>${title}</h3>
-        <div>${el.source}</div><button type="button" class="nu-opener">${esc(a("confirm", "知道了"))}</button></div>
+        <div class="nu-overlay-body">${stepButton("x", t("关闭"))}${art(drawer ? "fern" : "seed")}<h3>${title}</h3>
+        <div>${el.source}</div><button type="button" class="nu-opener">${esc(a("confirm", t("知道了")))}</button></div>
       </dialog>`;
   const panel = $("dialog");
   $(".nu-opener").onclick = () => panel.showModal();
@@ -729,10 +747,10 @@ function overlay(el, a, $) {
 ["dialog", "drawer"].forEach((name) => define(name, overlay));
 function pending(el, a, $) {
   const flower = el.localName === "n-loading";
-  el.innerHTML = `<button type="button" aria-label="重播加载动画">
+  el.innerHTML = `<button type="button" aria-label="${t("重播加载动画")}">
       <span class="nu-busy">${flower ? '<span class="nu-swarm">' + art("fern") + "<i></i><i></i><i></i></span>" : "<i></i><i></i><i></i>"}</span>
-      <span class="nu-complete" hidden>${flower ? art("seed") : art("bud")}${esc(a("label", "加载完成"))}</span>
-      <span class="nu-again">${icon("reset")}重播</span></button>`;
+      <span class="nu-complete" hidden>${flower ? art("seed") : art("bud")}${esc(a("label", t("加载完成")))}</span>
+      <span class="nu-again">${icon("reset")}${t("重播")}</span></button>`;
   let timer;
   const stop = () => {
     $(".nu-busy").hidden = true;

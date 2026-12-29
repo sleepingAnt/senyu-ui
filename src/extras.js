@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { art } from "./botany.js";
 import { icon, esc } from "./ui.js";
 import { values } from "./fields.js";
@@ -7,7 +8,7 @@ export function segmented(el, a, $) {
   const options = values(a("options"));
   if (!options.length) return;
   el.setAttribute("role", "radiogroup");
-  el.setAttribute("aria-label", a("label", "分段选择"));
+  el.setAttribute("aria-label", a("label", t("分段选择")));
   el.innerHTML = options
     .map(
       (text, i) =>
@@ -44,7 +45,7 @@ export function segmented(el, a, $) {
 export function pin(el, a, $) {
   const size = Math.min(8, Math.max(3, Math.floor(+a("length")) || 6));
   el.innerHTML =
-    `<input inputmode="numeric" autocomplete="one-time-code" aria-label="${esc(a("label", "验证码"))}" pattern="[0-9]{${size}}" ${el.hasAttribute("required") ? "required" : ""}>` +
+    `<input inputmode="numeric" autocomplete="one-time-code" aria-label="${esc(a("label", t("验证码")))}" pattern="[0-9]{${size}}" ${el.hasAttribute("required") ? "required" : ""}>` +
     Array.from(
       { length: size },
       () => `<span aria-hidden="true">${art("log")}<b></b></span>`,
@@ -75,7 +76,7 @@ export function pin(el, a, $) {
     el.formField?.setFormValue(v);
     el.formField?.setValidity(
       input.validity.valid ? {} : { customError: true },
-      "请输入 " + size + " 位数字",
+      t("请输入 {n} 位数字").replace("{n}", size),
       input,
     );
     caret();
@@ -93,7 +94,7 @@ export function pin(el, a, $) {
 export function transfer(el, a, $) {
   const options = values(a("options"));
   const saved = new Set(values(a("value")));
-  el.innerHTML = `<div role="group" aria-label="可选"><b>可选</b></div><section><button type="button" aria-label="移入">${icon("right")}</button><button type="button" aria-label="移出">${icon("left")}</button></section><div role="group" aria-label="已选"><b>已选</b></div>`;
+  el.innerHTML = `<div role="group" aria-label="${t("可选")}"><b>${t("可选")}</b></div><section><button type="button" aria-label="${t("移入")}">${icon("right")}</button><button type="button" aria-label="${t("移出")}">${icon("left")}</button></section><div role="group" aria-label="${t("已选")}"><b>${t("已选")}</b></div>`;
   const cols = [el.firstElementChild, el.lastElementChild];
   const actions = [...el.querySelectorAll("button")];
   const selected = (col) => [...col.querySelectorAll("input:checked")];
@@ -137,8 +138,8 @@ export function transfer(el, a, $) {
   update();
 }
 export function upload(el, a, $) {
-  const label = a("label", "选择文件");
-  el.innerHTML = `<label>${art("fern")}<input type="file" aria-label="${esc(label)}" accept="${esc(a("accept"))}" ${el.hasAttribute("required") ? "required" : ""}><span></span></label><button type="button" aria-label="移除文件">${icon("x")}</button>`;
+  let label = a("label", t("选择文件"));
+  el.innerHTML = `<label>${art("fern")}<input type="file" aria-label="${esc(label)}" accept="${esc(a("accept"))}" ${el.hasAttribute("required") ? "required" : ""}><span></span></label><button type="button" aria-label="${t("移除文件")}">${icon("x")}</button>`;
   const input = $("input"),
     clear = $("button");
   const update = () => {
@@ -148,7 +149,7 @@ export function upload(el, a, $) {
     el.formField?.setFormValue(file || null);
     el.formField?.setValidity(
       input.validity.valid ? {} : { valueMissing: true },
-      "请选择文件",
+      t("请选择文件"),
       input,
     );
   };
@@ -157,6 +158,12 @@ export function upload(el, a, $) {
     update();
     input.focus();
     el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  el.localize = () => {
+    label = a("label", t("选择文件"));
+    input.setAttribute("aria-label", label);
+    clear.setAttribute("aria-label", t("移除文件"));
+    update();
   };
   input.oninput = input.onchange = update;
   update();
@@ -175,7 +182,7 @@ export function timeline(el, a) {
     "</ol>";
 }
 export function alertBox(el, a, $) {
-  el.innerHTML = `<div role="status">${art("marigold")}<span>${esc(a("message", "记录已保存"))}</span><button type="button" aria-label="关闭">${icon("x")}</button></div><button type="button" hidden>重新显示</button>`;
+  el.innerHTML = `<div role="status">${art("marigold")}<span>${esc(a("message", t("记录已保存")))}</span><button type="button" aria-label="${t("关闭")}">${icon("x")}</button></div><button type="button" hidden>${t("重新显示")}</button>`;
   const box = $("div"),
     again = el.lastElementChild;
   $("div button").onclick = () => {

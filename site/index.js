@@ -1,3 +1,13 @@
+import {
+  tr,
+  language,
+  zh,
+  installLanguage,
+  staticLabels,
+  localMarkup,
+  translateDemo,
+} from "./lang.js";
+import { guide, phenology } from "./words.js";
 import { installLandscape } from "./landscape.js";
 (() => {
   const { icon, esc, burst, notify, motion, animate } = window.Senyu;
@@ -21,7 +31,11 @@ import { installLandscape } from "./landscape.js";
   const { environments, seasons, setScene } = Senyu;
   const locationButton = $("#habitat"),
     places = $("#places");
-  const seasonNames = ["春", "夏", "秋", "冬"];
+  const updateLabels = staticLabels(document.body);
+  installLanguage();
+  updateLabels();
+  const seasonKeys = ["春", "夏", "秋", "冬"];
+  let seasonNames = seasonKeys.map(tr);
   const seasonImages = ["cherry", "sunflower", "maple", "flake"];
   const known = read("landscape", {});
   let scene = Object.hasOwn(environments, known.scene) ? known.scene : "forest";
@@ -35,7 +49,7 @@ import { installLandscape } from "./landscape.js";
   const landscape = installLandscape($(".landscape"));
   const labelFor = (key) =>
     bio(environments[key].symbol, Senyu.habitat(key, "spring")) +
-    environments[key].title;
+    tr(environments[key].title);
   function toggleMenu(show) {
     places.hidden = !show;
     locationButton.setAttribute("aria-expanded", show);
@@ -111,11 +125,12 @@ import { installLandscape } from "./landscape.js";
     const btn = document.createElement("button");
     btn.innerHTML =
       bio(seasonImages[i], Senyu.habitat("forest", s)) + seasonNames[i];
-    btn.setAttribute("aria-label", seasonNames[i] + "季");
+    btn.setAttribute("aria-label", seasonNames[i] + (zh() ? "季" : ""));
     btn.onclick = () => chooseClimate(scene, s);
     $("#seasons").append(btn);
   });
   function materialName(name, id) {
+    if (!zh()) return guide(id, language()).split("~")[0];
     const h = Senyu.currentHabitat();
     if (id === "Button") return h.plant + "按钮";
     if (id === "Checkbox")
@@ -173,25 +188,27 @@ import { installLandscape } from "./landscape.js";
       climate.append(bit);
     }
   }
-  function chooseClimate(s, t, init = false) {
-    if (!init && s === scene && t === season) return;
-
-    scene = s;
-    season = t;
-    setScene(scene, season);
-    save("landscape", { scene, season });
-    const index = seasons.indexOf(t);
-    landscape(Senyu.currentHabitat());
-    atmosphere();
+  let climateCaption = false;
+  function observation() {
+    const h = Senyu.currentHabitat();
+    if (zh()) return [h.place, h.note];
+    const [region, ...notes] = phenology(scene, language()).split("~");
+    return [region, notes[seasons.indexOf(season)]];
+  }
+  function renderClimate(init) {
+    const s = scene,
+      index = seasons.indexOf(season);
     locationButton.innerHTML = labelFor(s) + icon("down");
     const h = Senyu.currentHabitat();
-    locationButton.title = h.place + " · " + h.note;
-    $("#hero-caption").textContent = init
-      ? "一套随地域与四季变化的自然交互组件库"
-      : h.place + " · " + h.title + "   /   " + h.note;
+    const [region, note] = observation();
+    locationButton.title = region + " · " + note;
+    climateCaption = !init;
+    if (climateCaption)
+      $("#hero-caption").textContent =
+        region + " · " + tr(h.title) + "   /   " + note;
     locationButton.setAttribute(
       "aria-label",
-      "切换场景，当前为" + environments[s].title,
+      tr("切换场景") + " · " + tr(environments[s].title),
     );
     all("#places button").forEach((b) =>
       b.setAttribute("aria-pressed", b.dataset.place === s),
@@ -199,6 +216,17 @@ import { installLandscape } from "./landscape.js";
     all("#seasons button").forEach((b, i) =>
       b.setAttribute("aria-pressed", i === index),
     );
+  }
+  function chooseClimate(s, t, init = false) {
+    if (!init && s === scene && t === season) return;
+
+    scene = s;
+    season = t;
+    setScene(scene, season);
+    save("landscape", { scene, season });
+    landscape(Senyu.currentHabitat());
+    atmosphere();
+    renderClimate(init);
     if (init) return;
     cards.forEach((card) => {
       const [name, id] = cardData.get(card);
@@ -645,14 +673,14 @@ import { installLandscape } from "./landscape.js";
     if (!on) document.getAnimations().forEach((anim) => anim.cancel());
     $("#motion").disabled = reduced.matches;
     $("#motion").title = reduced.matches
-      ? "已跟随系统减少动态效果"
-      : "交互动效";
+      ? tr("已跟随系统减少动态效果")
+      : tr("交互动效");
   }
   function setTheme(night) {
     root.dataset.theme = night ? "night" : "day";
     landscape(Senyu.currentHabitat());
     $("#theme").innerHTML = icon(night ? "sun" : "moon");
-    $("#theme").title = night ? "切换日间模式" : "切换夜间模式";
+    $("#theme").title = night ? tr("切换日间模式") : tr("切换夜间模式");
     $("#theme").setAttribute("aria-label", $("#theme").title);
     $('meta[name="theme-color"]').content = night ? "#16251f" : "#faf8ef";
   }
@@ -683,10 +711,11 @@ import { installLandscape } from "./landscape.js";
       const name = materialName(baseName, id);
       card
         .querySelector(".inspect")
-        .setAttribute("aria-label", name + "预览与用法");
+        .setAttribute("aria-label", name + " · " + tr("预览与用法"));
+      card.querySelector(".inspect").title = tr("预览与用法");
       const btn = card.querySelector(".favorite");
       btn.setAttribute("aria-pressed", saved.has(id));
-      btn.title = (saved.has(id) ? "取消收藏" : "收藏") + name;
+      btn.title = (saved.has(id) ? tr("取消收藏") : tr("收藏")) + " " + name;
       btn.setAttribute("aria-label", btn.title);
     });
   }
@@ -699,8 +728,8 @@ import { installLandscape } from "./landscape.js";
     cards.push(card);
     card.innerHTML = `<header><h2>${name}<small>${id}</small></h2>
       <button class="favorite">${icon("heart")}</button>
-      <button class="inspect" title="预览与用法" aria-label="${name}预览与用法">${icon("expand")}</button>
-    </header><div class="demo" data-kind="${id}">${example}</div>`;
+      <button class="inspect">${icon("expand")}</button>
+    </header><div class="demo" data-kind="${id}">${localMarkup(example)}</div>`;
     card.querySelector(".favorite").onclick = (e) => {
       if (saved.has(id)) saved.delete(id);
       else {
@@ -717,7 +746,7 @@ import { installLandscape } from "./landscape.js";
   syncSaved();
   groups.forEach(([name, symbol], i) => {
     const btn = document.createElement("button");
-    btn.innerHTML = icon(symbol) + name;
+    btn.innerHTML = icon(symbol) + tr(name);
     btn.onclick = () => {
       group = i;
       if (page === "gallery")
@@ -766,14 +795,18 @@ import { installLandscape } from "./landscape.js";
         count++;
       }
     });
-    $("#search-status").textContent = `共 ${count} 个组件`;
+    $("#search-status").textContent = zh()
+      ? `共 ${count} 个组件`
+      : tr("组件图鉴") + " · " + count;
     $("#empty").hidden = !!count;
     const none = page === "favorites" && !saved.size;
-    $("#empty h2").textContent = none ? "还没有收藏" : "没有找到相关组件";
+    $("#empty h2").textContent = none
+      ? tr("还没有收藏")
+      : tr("没有找到相关组件");
     $("#empty p").textContent = none
-      ? "点击组件右上角的爱心，就能在这里找到它。"
-      : "试试其他关键词，或切换组件分类。";
-    $("#empty button").textContent = none ? "浏览图鉴" : "清除筛选";
+      ? tr("点击组件右上角的爱心，就能在这里找到它。")
+      : tr("试试其他关键词，或切换组件分类。");
+    $("#empty button").textContent = none ? tr("浏览图鉴") : tr("清除筛选");
     $("#empty button").onclick = () => {
       if (none) location.hash = "gallery";
       else {
@@ -802,6 +835,8 @@ import { installLandscape } from "./landscape.js";
     }
   });
   function inspect([name, id, , example, concept]) {
+    example = localMarkup(example);
+    if (!zh()) concept = guide(id, language()).split("~")[1];
     $("#detail-title").innerHTML =
       materialName(name, id) + "<small>" + id + "</small>";
     const demo = $("#details .demo");
@@ -827,11 +862,11 @@ import { installLandscape } from "./landscape.js";
             .map((a) => a.name + '="' + a.value + '"')
             .join(" ") +
           "></n-progress>";
-        $("#copy").innerHTML = icon("copy") + "复制代码";
+        $("#copy").innerHTML = icon("copy") + tr("复制代码");
       };
     }
     $("#details pre code").textContent = example;
-    $("#copy").innerHTML = icon("copy") + "复制代码";
+    $("#copy").innerHTML = icon("copy") + tr("复制代码");
     dialog.showModal();
     dialog.scrollTop = 0;
   }
@@ -842,6 +877,13 @@ import { installLandscape } from "./landscape.js";
   dialog.onclose = () => {
     if (!dialog.open) {
       $("#details .demo").replaceChildren();
+      for (const sel of [
+        "#detail-title",
+        ".concept",
+        "#details pre code",
+        "#copy",
+      ])
+        $(sel).replaceChildren();
       $("#progress-states select").onchange = null;
     }
   };
@@ -855,22 +897,23 @@ import { installLandscape } from "./landscape.js";
       selection.removeAllRanges();
       selection.addRange(range);
       if (!document.execCommand("copy")) {
-        notify("代码已选中，请按复制快捷键");
+        notify(tr("代码已选中，请按复制快捷键"));
         return;
       }
       selection.removeAllRanges();
     }
-    $("#copy").innerHTML = icon("check") + "已复制";
+    $("#copy").innerHTML = icon("check") + tr("已复制");
   };
   const snippet = () => `<link rel="stylesheet" href="./nature.css">
 <script src="./nature.js" defer></script>
 
-<n-button>确认</n-button>
+<n-button>${tr("确认")}</n-button>
 <n-switch checked name="light"></n-switch>
 <n-slider value="65" unit="%"></n-slider>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    Senyu.setLocale('${language()}');
     Senyu.setScene('${scene}', '${season}');
   });
 </script>`;
@@ -890,39 +933,39 @@ import { installLandscape } from "./landscape.js";
           .getPropertyValue("--" + key)
           .trim()
           .toUpperCase();
-        return `<button class="chip" data-color="${color}" title="复制色值 ${color}"><i style="background:var(--${key})"></i>${name}<small>${color}</small></button>`;
+        return `<button class="chip" data-color="${color}" title="${tr("复制色值")} ${color}"><i style="background:var(--${key})"></i>${tr(name)}<small>${color}</small></button>`;
       })
       .join("");
     $("#spec").innerHTML = `
       <article class="intro">
-        <h2>森语 UI <small>Nature UI Kit</small></h2>
-        <p>森语把常见的网页控件做成可以触碰的自然物。叶片按下会回弹，露珠沿着藤蔓滚动，花朵在选中时绽开。共 42 个自定义元素、${entries.length} 个演示，提供 16 种场景和四个季节。</p>
-        <div class="intro-links"><a href="./docs/research/index.html">生态调研</a><a class="primary" href="./senyu-ui.zip" download>${icon("down")}下载组件库</a><a href="#gallery">体验全部组件 ${icon("right")}</a></div>
+        <h2>${tr("森语 UI")} <small>Nature UI Kit</small></h2>
+        <p>${zh() ? `森语把常见的网页控件做成可以触碰的自然物。叶片按下会回弹，露珠沿着藤蔓滚动，花朵在选中时绽开。共 42 个自定义元素、${entries.length} 个演示，提供 16 种场景和四个季节。` : tr("简介")}</p>
+        <div class="intro-links"><a href="./docs/research/index.html">${tr("生态调研")}</a><a class="primary" href="./senyu-ui.zip" download>${icon("down")}${tr("下载组件库")}</a><a href="#gallery">${tr("体验全部组件")} ${icon("right")}</a></div>
       </article>
-      <article class="palette"><h2>${environments[scene].title} · ${seasonNames[seasons.indexOf(season)]}<small>主题配色</small></h2>
-        <p>${Senyu.currentHabitat().place} · ${Senyu.currentHabitat().note} 点击色块复制色值。</p><div class="samples">${colorChips}</div>
+      <article class="palette"><h2>${tr(environments[scene].title)} · ${seasonNames[seasons.indexOf(season)]}<small>${tr("主题配色")}</small></h2>
+        <p>${locationButton.title} · ${tr("点击色块复制色值。")}</p><div class="samples">${colorChips}</div>
       </article>
-      <article class="guide-motion"><h2>交互节奏 <small>Motion</small></h2>
-        <p>动作从触点开始。短按让叶片下沉，切换让瓢虫移动，选中让花瓣展开。关闭顶部动效后，所有状态会直接切换。</p>
-        <div class="guide-examples"><div><n-button>轻触</n-button><small>回弹 · 470 ms</small></div><div><n-switch checked on="" off=""></n-switch><small>展翅 · 530 ms</small></div><div><n-radio options=" "></n-radio><small>舒展 · 480 ms</small></div></div>
+      <article class="guide-motion"><h2>${tr("交互节奏")} <small>Motion</small></h2>
+        <p>${zh() ? `动作从触点开始。短按让叶片下沉，切换让瓢虫移动，选中让花瓣展开。关闭顶部动效后，所有状态会直接切换。` : tr("动效说明")}</p>
+        <div class="guide-examples"><div><n-button>${tr("轻触")}</n-button><small>${tr("回弹")} · 470 ms</small></div><div><n-switch checked on="" off=""></n-switch><small>${tr("展翅")} · 530 ms</small></div><div><n-radio options=" "></n-radio><small>${tr("舒展")} · 480 ms</small></div></div>
       </article>
-      <article class="start"><h2>快速接入 <small>Web Components</small></h2>
-        <p>下载并解压后，将 nature.css 和 nature.js 放在网页同级目录。使用自定义元素插入控件。下方代码会跟随当前场景与季节更新。</p>
+      <article class="start"><h2>${tr("快速接入")} <small>Web Components</small></h2>
+        <p>${zh() ? `下载并解压后，将 nature.css 和 nature.js 放在网页同级目录。使用自定义元素插入控件。下方代码会跟随当前场景与季节更新。` : tr("接入说明")}</p>
         <pre tabindex="0"><code>${esc(snippet())}</code></pre>
-        <p>用 <code>value</code> 读取当前值，用 <code>checked</code> 读取开关和复选框状态。监听 <code>input</code> 可跟踪拖动，监听 <code>change</code> 可获取最终选择。</p>
+        <p>${zh() ? `用 <code>value</code> 读取当前值，用 <code>checked</code> 读取开关和复选框状态。监听 <code>input</code> 可跟踪拖动，监听 <code>change</code> 可获取最终选择。` : tr("事件说明")}</p>
       </article>`;
     all(".chip").forEach(
       (b) =>
         (b.onclick = async () => {
           try {
             await navigator.clipboard.writeText(b.dataset.color);
-            notify("已复制色值 " + b.dataset.color);
+            notify(tr("已复制色值") + " " + b.dataset.color);
           } catch {
             const range = document.createRange();
             range.selectNodeContents(b.querySelector("small"));
             window.getSelection().removeAllRanges();
             window.getSelection().addRange(range);
-            notify("已选中色值 " + b.dataset.color);
+            notify(tr("已选中色值") + " " + b.dataset.color);
           }
         }),
     );
@@ -944,14 +987,18 @@ import { installLandscape } from "./landscape.js";
       "把喜欢的自然控件，收进自己的图鉴",
     ],
   };
+  function renderTitle() {
+    const [title, en, caption] = views[page];
+    $("h1").textContent = tr(title);
+    $("#subtitle").textContent = language() === "en" ? "Senyu UI" : en;
+    if (!climateCaption) $("#hero-caption").textContent = tr(caption);
+    document.title = tr(title) + " · " + tr("森语 UI");
+  }
   function route() {
     const hash = location.hash.slice(1);
     page = Object.hasOwn(views, hash) ? hash : "gallery";
-    const [title, en, caption] = views[page];
-    $("h1").textContent = title;
-    $("#subtitle").textContent = en;
-    $("#hero-caption").textContent = caption;
-    document.title = title + " · 森语 UI";
+    climateCaption = false;
+    renderTitle();
     $("#library").hidden = page === "design";
     $("#spec").hidden = page !== "design";
     if (page === "design") renderDesign();
@@ -964,6 +1011,35 @@ import { installLandscape } from "./landscape.js";
     filter();
     window.scrollTo(0, 0);
   }
+  document.addEventListener("senyu:localizing", () => {
+    for (const card of cards)
+      translateDemo(card.querySelector(".demo"), cardData.get(card)[3]);
+  });
+  document.addEventListener("localechange", () => {
+    updateLabels();
+    seasonNames = seasonKeys.map(tr);
+    all("#places button").forEach(
+      (b) => (b.innerHTML = labelFor(b.dataset.place) + icon("check")),
+    );
+    all("#seasons button").forEach((b, i) => {
+      b.lastChild.textContent = seasonNames[i];
+      b.setAttribute("aria-label", seasonNames[i] + (zh() ? "季" : ""));
+    });
+    renderClimate(!climateCaption);
+    for (const card of cards) {
+      const [name, id] = cardData.get(card);
+      card.querySelector("h2").firstChild.textContent = materialName(name, id);
+    }
+    all(".filters button").forEach(
+      (b, i) => (b.innerHTML = icon(groups[i][1]) + tr(groups[i][0])),
+    );
+    setMotion(root.dataset.motion === "on");
+    setTheme(root.dataset.theme === "night");
+    renderTitle();
+    syncSaved();
+    filter();
+    if (page === "design") renderDesign();
+  });
   window.onhashchange = route;
   route();
   $("#up").onclick = () =>

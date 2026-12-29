@@ -2328,3 +2328,50 @@ n-timeline .nu-art {
     padding-inline: 6px;
   }
 }
+
+/* Intrinsic label lengths vary across translations and user-defined options. */
+:root:not(:lang(zh)) n-tabs.nu .nu-nav button {
+  flex-direction: column;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px 3px;
+  font-size: 13px;
+}
+:root:not(:lang(zh)) n-tabs.nu .nu-nav {
+  gap: 1px;
+  width: 100%;
+  max-width: 355px;
+}
+:root:not(:lang(zh)) n-tabs.nu {
+  width: 100%;
+}
+:root:not(:lang(zh)) n-crumb .nu-nav {
+  gap: 18px;
+  font-size: 14px;
+}
+:root:not(:lang(zh)) n-crumb button + button::before {
+  right: calc(100% + 6px);
+}
+:root:not(:lang(zh)) n-crumb.nu {
+  width: 100%;
+}
+:root:not(:lang(zh)) n-crumb .nu-nav button {
+  flex: 0 1 auto;
+  white-space: normal;
+}
+:root:not(:lang(zh)) n-steps .nu-nav button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root:not(:lang(zh)) n-radio.nu {
+  gap: clamp(8px, 2vw, 22px);
+}
+:root:not(:lang(zh)) .nu-label {
+  letter-spacing: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+:root:not(:lang(zh)) n-transfer b {
+  overflow-wrap: anywhere;
+}

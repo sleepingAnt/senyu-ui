@@ -4,7 +4,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent.parent
 files = [
-    'index.html', 'example.html', 'gallery.css', 'gallery.js', 'nature.css',
+    'index.html', 'example.html', 'example.js', 'gallery.css', 'gallery.js', 'nature.css',
     'nature.js', 'README.md', 'LICENSE', '.gitignore', 'package.json',
     'package-lock.json',
 ]

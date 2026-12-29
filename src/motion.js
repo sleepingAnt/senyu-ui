@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { stepAt, knee, looper, ratio } from "./kinematics.js";
 import { art } from "./botany.js";
 export const motion = () =>
@@ -93,12 +94,12 @@ export function progress(el, a, $) {
     demo = el.hasAttribute("controls");
   el.innerHTML = `<progress class="nu-native" max="${max}"></progress>
  <div class="nu-route" aria-hidden="true">${art("twig")}${art("vine")}<b></b><svg class="nu-walker" viewBox="-32 -54 64 54"></svg></div>
- <div class="nu-modify">${demo ? '<button type="button" class="nu-round" aria-label="减少进度">−</button>' : ""}<output></output>${demo ? '<button type="button" class="nu-round" aria-label="增加进度">+</button><button type="button" class="nu-run"></button>' : ""}</div>`;
+ <div class="nu-modify">${demo ? `<button type="button" class="nu-round" aria-label="${t("减少进度")}">−</button>` : ""}<output></output>${demo ? `<button type="button" class="nu-round" aria-label="${t("增加进度")}">+</button><button type="button" class="nu-run"></button>` : ""}</div>`;
   const meter = $("progress"),
     walker = $(".nu-walker"),
     route = $(".nu-route");
   const draw = insect(walker, worm);
-  meter.setAttribute("aria-label", a("label", "任务进度"));
+  meter.setAttribute("aria-label", a("label", t("任务进度")));
   let shown = 0,
     target = 0,
     frame = 0,
@@ -118,7 +119,7 @@ export function progress(el, a, $) {
     running = play;
     prev = null;
     if (run) {
-      run.textContent = play ? "暂停" : "播放";
+      run.textContent = play ? t("暂停") : t("播放");
       run.setAttribute("aria-pressed", play);
     }
     if (play) schedule();
@@ -160,18 +161,22 @@ export function progress(el, a, $) {
     if (status() === "paused" || unknown || status() === "error") {
       meter.setAttribute(
         "aria-label",
-        a("label", "任务进度") +
-          "，" +
-          (unknown ? "处理中" : status() === "error" ? "出错" : "已暂停"),
+        a("label", t("任务进度")) +
+          " · " +
+          (unknown
+            ? t("处理中")
+            : status() === "error"
+              ? t("出错")
+              : t("已暂停")),
       );
     } else if (!running)
-      meter.setAttribute("aria-label", a("label", "任务进度"));
+      meter.setAttribute("aria-label", a("label", t("任务进度")));
     const label = unknown
-      ? "处理中"
+      ? t("处理中")
       : (status() === "error"
-          ? "出错 · "
+          ? t("出错") + " · "
           : status() === "paused"
-            ? "已暂停 · "
+            ? t("已暂停") + " · "
             : "") +
         (target === 1 ? 100 : Math.floor(target * 100 + 1e-8)) +
         "%";
@@ -236,6 +241,15 @@ export function progress(el, a, $) {
       toggle(!running);
     };
   }
+  el.localize = () => {
+    if (run) {
+      run.textContent = running ? t("暂停") : t("播放");
+      minus.setAttribute("aria-label", t("减少进度"));
+      plus.setAttribute("aria-label", t("增加进度"));
+    }
+    meter.setAttribute("aria-label", a("label", t("任务进度")));
+    set(+el.value);
+  };
   const wake = () => {
     prev = null;
     if (!document.hidden) schedule();

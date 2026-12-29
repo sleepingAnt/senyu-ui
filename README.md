@@ -36,6 +36,26 @@ setScene('rain', 'summer')
 console.log(currentHabitat().note)
 ```
 
+## 多语言
+
+图鉴和表单示例支持简体中文、英语、日语、韩语、法语、德语和西班牙语。首次打开会读取浏览器语言，手动切换后将选择保存在本机。链接可以指定语言，例如 [法语表单](./index.html?lang=fr#forms) 或 [日语札记](./example.html?lang=ja)。URL 参数优先于已保存的偏好。生态调研文档使用中文。
+
+组件库默认读取 `<html lang>`。应用也可以通过脚本切换语言，无需加载图鉴脚本。
+
+```js
+import { languages, getLocale, setLocale } from '@senyu/nature-ui'
+
+document.addEventListener('localechange', ({ detail }) => {
+  console.log(detail.previous, detail.locale)
+})
+setLocale('fr-CA')
+console.log(getLocale(), languages.fr) // fr, Français
+```
+
+通过 `nature.js` 引入时，使用 `Senyu.setLocale('ja')`。支持 `zh-CN`、`en`、`ja`、`ko`、`fr`、`de`、`es`，按主语言匹配地区变体，未匹配时回退到简体中文。此接口更新文档语言与控件内置文案。应用提供的 `label`、`options`、占位符、正文等由应用自行翻译。日历的日期格式、星期和月名随语言变化，单日值保持 `YYYY-MM-DD`，区间保持两个以逗号分隔的日期。英、日、韩语的日历从周日开始，其他语言从周一开始。
+
+内置翻译在 `src/locale.js`，图鉴和示例文案在 `site/words.js`。增加语言时按 `languages` 的顺序为每行添加一列，重新构建并运行测试。
+
 ## 控件
 
 | 用途 | 自定义元素 | 关键配置 |
@@ -76,7 +96,7 @@ console.log(currentHabitat().note)
 - 选择框、搜索建议和日期面板由库绘制。支持 Popover API 的浏览器会将弹层放到顶层。其他环境回退到固定定位，在有 transform 或裁切的父容器中请检查位置。
 - `images` 为程序绘制的图形名称，按照选项原顺序一一对应。可用 bud、acorn、fern、berry、cherry、lotus、mushroom 等。选项值应唯一，级联配置请使用完整叶节点路径。
 - 单选在未配置 placeholder 时默认选择首项。上下键预览，回车选中，Escape 收起。多选逐次提交，完成按钮收起面板。级联菜单通过左右键进入分支或返回。
-- 日历以周一为首日。方向键按天或周移动，Home 和 End 移至本周首尾，PageUp 和 PageDown 切换月份，同时按 Shift 切换年份。点击标题依次进入月份和年份。日期以本地日历日显示，支持 1000 至 9999 年的有效日期，min 和 max 均含边界。范围在第二次选择后提交，Escape 取消未完成的选择。
+- 日历根据界面语言确定每周首日。方向键按天或周移动，Home 和 End 移至本周首尾，PageUp 和 PageDown 切换月份，同时按 Shift 切换年份。点击标题依次进入月份和年份。日期以本地日历日显示，支持 1000 至 9999 年的有效日期，min 和 max 均含边界。范围在第二次选择后提交，Escape 取消未完成的选择。
 - 日期和时间不接受不符合格式的值。时间的 step 以每小时的零分为起点。验证码和密码输入通过 value 属性访问器或 FormData 读取，用户输入不会写入 HTML 属性。文件控件只选取单个本地文件，用 FormData 获取 File，提交地址和传输逻辑由接入方决定。
 - 组件范围参考 [Element Plus](https://element-plus.org/en-US/component/overview.html) 和 [Ant Design](https://ant.design/components/overview/)，键盘设计参考 WAI-ARIA 的 [组合框](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) 与 [日历示例](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)。
 

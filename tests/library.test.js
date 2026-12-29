@@ -108,6 +108,7 @@ test("library and site contain no image resources, texture sampling or external 
     "nature.js",
     "gallery.js",
     "example.html",
+    "example.js",
   ]) {
     const source = await readFile(file, "utf8");
     assert.doesNotMatch(
