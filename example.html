@@ -58,13 +58,8 @@
       nav > * {
         flex: 1;
       }
-      select {
-        font: inherit;
-        color: var(--ink);
-        background: var(--surface);
-        padding: 9px;
-        border: 1px solid var(--edge);
-        border-radius: 12px;
+      nav n-select {
+        min-width: 184px;
       }
       form > div {
         padding: 16px 0;
@@ -99,13 +94,13 @@
     <header><h1>自然观察札记</h1></header>
     <main>
       <nav aria-label="主题">
-        <select id="place" aria-label="场景"></select>
-        <select id="season" aria-label="季节">
-          <option value="spring">春</option>
-          <option value="summer">夏</option>
-          <option value="autumn">秋</option>
-          <option value="winter">冬</option>
-        </select>
+        <n-select id="place" label="场景"></n-select>
+        <n-select
+          id="season"
+          label="季节"
+          options="春季,夏季,秋季,冬季"
+          images="cherry,sunflower,maple,flake"
+        ></n-select>
       </nav>
       <form>
         <div>
@@ -114,6 +109,20 @@
             placeholder="写下你所在的地方"
             required
           ></n-input>
+        </div>
+        <div>
+          观察日期<n-date
+            label="观察日期"
+            name="date"
+            placeholder="选择观察日"
+          ></n-date>
+        </div>
+        <div>
+          植物类别<n-cascader
+            name="species"
+            label="选择植物"
+            options="乔木/栎树,乔木/银杏,水生植物/荷花,水生植物/睡莲,草本/蒲公英,草本/紫花地丁"
+          ></n-cascader>
         </div>
         <div>
           观察时间<n-radio
@@ -150,12 +159,19 @@
       document.addEventListener("DOMContentLoaded", () => {
         const form = document.querySelector("form");
         const note = document.querySelector("#note");
-        for (const [id, h] of Object.entries(Senyu.environments))
-          document.querySelector("#place").add(new Option(h.title, id));
+        const habitats = Object.values(Senyu.environments);
+        const place = document.querySelector("#place");
+        const season = document.querySelector("#season");
+        place.setAttribute("options", habitats.map((h) => h.title).join(","));
+        place.setAttribute("images", habitats.map((h) => h.symbol).join(","));
         const change = () => {
-          const scene = document.querySelector("#place").value;
-          const season = document.querySelector("#season").value;
-          Senyu.setScene(scene, season);
+          const id = habitats.find((h) => h.title === place.value).id;
+          Senyu.setScene(
+            id,
+            Senyu.seasons[
+              ["春季", "夏季", "秋季", "冬季"].indexOf(season.value)
+            ],
+          );
         };
         document.querySelector("nav").onchange = change;
         change();
@@ -168,10 +184,14 @@
           const observation = new FormData(form);
           note.textContent = [
             observation.get("place"),
+            observation.get("date"),
+            observation.get("species"),
             observation.get("time"),
             "湿度 " + observation.get("humidity") + "%",
             observation.has("breeze") ? "微风" : "无风",
-          ].join(" · ");
+          ]
+            .filter(Boolean)
+            .join(" · ");
           Senyu.notify("观察记录已生成");
         };
       });

@@ -311,6 +311,142 @@ import { installLandscape } from "./landscape.js";
       "进度 昆虫 毛毛虫",
     ],
     [
+      "叶脉输入框",
+      "Input",
+      2,
+      `<n-input placeholder="为植物取个名字"></n-input>`,
+      "叶脉沿着底纹展开，聚焦时露珠滑向叶尖。可设置 maxlength、required 和 name，用于原生表单。",
+      "文本 textfield",
+    ],
+    [
+      "果实选择器",
+      "Select",
+      2,
+      `<n-select label="观测地点" options="山谷溪边,林间空地,湖心小岛" images="acorn,fern,lotus"></n-select>`,
+      "触碰木纹铭牌，展开林间选单。方向键预览选项，回车选取，Escape 取消。",
+      "下拉框 dropdown",
+    ],
+    [
+      "花期日历",
+      "DatePicker",
+      2,
+      `<n-date label="观察日期" value="2026-04-12"></n-date>`,
+      "点击年月标题切换月份和年份。方向键移动一天或一周，PageUp 和 PageDown 翻月。可设置 min、max 限制可选日期。",
+      "日期 时间",
+    ],
+    [
+      "林间搜索框",
+      "Search",
+      2,
+      `<n-search placeholder="搜索植物" options="银杏,银莲花,雪松,红枫,青苔" images="bud,daisy,cone,maple,fern"></n-search>`,
+      "水波间敲入文字，按上下键预览建议，回车选中。也能输入列表以外的名称。",
+      "查找 联想",
+    ],
+    [
+      "叶笺文本域",
+      "Textarea",
+      2,
+      `<n-textarea placeholder="记录此刻的风景…" maxlength="80"></n-textarea>`,
+      "在叶笺上写一段观察笔记，右下方实时显示已用字数。",
+      "多行 输入框",
+    ],
+    [
+      "采集多选框",
+      "MultiSelect",
+      2,
+      '<n-multi-select label="采集物" options="叶片,花瓣,果实,种子,苔藓" images="bud,cherry,berry,acorn,fern" value="叶片,果实"></n-multi-select>',
+      "逐个勾选采集物，每次勾选都会更新值。完成收起菜单，清空移除全部选择。",
+      "复选 下拉 多选",
+    ],
+    [
+      "林径级联",
+      "Cascader",
+      2,
+      '<n-cascader label="选择生境" options="山地/高山草甸,山地/针叶林,湿地/荷塘,湿地/红树林,海洋/巨藻森林"></n-cascader>',
+      "斜线表示层级，逗号分隔不同路径。展开分支后点选末级，或用左方向键返回。",
+      "联动 二级菜单 下拉 分类",
+    ],
+    [
+      "物候日期范围",
+      "DateRange",
+      2,
+      '<n-date-range label="观察周期" value="2026-04-12,2026-04-18"></n-date-range>',
+      "先点开始日，再选结束日。可跨月或逆序选择，按 Escape 放弃尚未完成的范围。",
+      "日历 时间段 区间",
+    ],
+    [
+      "日晷时间选择",
+      "TimePicker",
+      2,
+      '<n-time label="出发时间" value="08:30" step="5"></n-time>',
+      "分列选择小时和分钟，点确定后提交。step 是分钟间隔，支持方向键。",
+      "时分 时间选择器",
+    ],
+    [
+      "花色选择器",
+      "ColorPicker",
+      2,
+      '<n-color value="#315f46" label="标记色"></n-color>',
+      "从叶片色样中选择一种颜色。可通过 options 指定一组逗号分隔的六位十六进制色值。",
+      "颜色 调色板 色卡",
+    ],
+    [
+      "松果密码框",
+      "Password",
+      2,
+      '<n-password label="密码" placeholder="输入示例密码"></n-password>',
+      "点击眼睛切换可见性。演示请使用虚构内容，页面不会保存输入。",
+      "密码框 显示 隐藏",
+    ],
+    [
+      "年轮验证码",
+      "PinInput",
+      2,
+      '<n-pin length="6" label="六位验证码"></n-pin>',
+      "在年轮上输入或粘贴数字，支持移动端自动填充。length 支持 3 到 8 位。",
+      "OTP 数字 验证码",
+    ],
+    [
+      "枝间穿梭框",
+      "Transfer",
+      2,
+      '<n-transfer options="山茶,白桦,栎树,银杏" value="银杏"></n-transfer>',
+      "在任意一栏勾选标本，点击中间的箭头移动。右侧代表选中的条目。",
+      "穿梭 移动列表",
+    ],
+    [
+      "标本文件选择",
+      "FileUpload",
+      2,
+      '<n-upload label="选择观察记录" accept=".csv,.txt,.json"></n-upload>',
+      "本地选择一个文件，可移除或更换。用 name 接入 FormData，传输由业务方自行处理。",
+      "上传附件 文件",
+    ],
+    [
+      "林间分段选择",
+      "Segmented",
+      2,
+      '<n-segmented label="阶段" options="萌芽,开花,结果" value="开花"></n-segmented>',
+      "点击或用方向键选择一个阶段。当前选择随表单提交。",
+      "单选 分段切换",
+    ],
+    [
+      "生长时间线",
+      "Timeline",
+      4,
+      '<n-timeline options="三月,四月,九月" notes="幼芽破土|花序舒展|果实成熟"></n-timeline>',
+      "沿主茎排列事件。options 用逗号分隔时间，notes 用竖线分隔说明。",
+      "记录 时间轴",
+    ],
+    [
+      "花信提醒",
+      "Alert",
+      5,
+      '<n-alert message="花期将至，记得复访"></n-alert>',
+      "在页面中持续显示一条提醒，关闭时发出 dismiss 事件。",
+      "警告 提醒 横幅",
+    ],
+    [
       "年轮复选框",
       "Checkbox",
       2,
@@ -350,52 +486,12 @@ import { installLandscape } from "./landscape.js";
     ],
 
     [
-      "嫩芽输入框",
-      "Input",
-      2,
-      `<n-input placeholder="为植物取个名字"></n-input>`,
-      "输入框获得焦点时，左侧的植物向上舒展。可设置 maxlength、required 和 name，用于原生表单。",
-      "文本 textfield",
-    ],
-    [
       "蘑菇计数器",
       "Stepper",
       1,
       `<n-number value="3" min="0" max="6"></n-number>`,
       "按一次加号就多出一个小伙伴，到达数量边界时对应按钮停止响应。",
       "增减 数字 inputnumber",
-    ],
-    [
-      "林间搜索框",
-      "Search",
-      2,
-      `<n-search placeholder="搜索植物" options="银杏,银莲花,雪松,红枫,青苔"></n-search>`,
-      "输入名称筛选候选项。使用系统原生的搜索输入与建议列表，支持直接键入新词。",
-      "查找 联想",
-    ],
-    [
-      "果实选择器",
-      "Select",
-      2,
-      `<n-select label="观测地点" options="山谷溪边,林间空地,湖心小岛"></n-select>`,
-      "成熟果实是下拉入口的标记。点击打开系统选择列表，适配鼠标、键盘和触摸屏。",
-      "下拉框 dropdown",
-    ],
-    [
-      "花期日历",
-      "DatePicker",
-      2,
-      `<n-date label="观察日期" value="2026-04-12"></n-date>`,
-      "花朵标记观察日期。日期输入和日历弹层采用设备原生控件，格式跟随本地语言。",
-      "日期 时间",
-    ],
-    [
-      "叶笺文本域",
-      "Textarea",
-      2,
-      `<n-textarea placeholder="记录此刻的风景…" maxlength="80"></n-textarea>`,
-      "在叶笺上写一段观察笔记，右下方实时显示已用字数。",
-      "多行 输入框",
     ],
     [
       "浆果标签",
@@ -624,6 +720,8 @@ import { installLandscape } from "./landscape.js";
     btn.innerHTML = icon(symbol) + name;
     btn.onclick = () => {
       group = i;
+      if (page === "gallery")
+        history.replaceState(null, "", i === 2 ? "#forms" : "#gallery");
       filter(true);
       if (filterBar.scrollWidth > filterBar.clientWidth)
         filterBar.scrollTo({
@@ -798,7 +896,7 @@ import { installLandscape } from "./landscape.js";
     $("#spec").innerHTML = `
       <article class="intro">
         <h2>森语 UI <small>Nature UI Kit</small></h2>
-        <p>森语把常见的网页控件做成可以触碰的自然物。叶片按下会回弹，露珠沿着藤蔓滚动，花朵在选中时绽开。整套组件共 ${entries.length} 个，提供16 种场景和四个季节。</p>
+        <p>森语把常见的网页控件做成可以触碰的自然物。叶片按下会回弹，露珠沿着藤蔓滚动，花朵在选中时绽开。共 42 个自定义元素、${entries.length} 个演示，提供 16 种场景和四个季节。</p>
         <div class="intro-links"><a href="./docs/research/index.html">生态调研</a><a class="primary" href="./senyu-ui.zip" download>${icon("down")}下载组件库</a><a href="#gallery">体验全部组件 ${icon("right")}</a></div>
       </article>
       <article class="palette"><h2>${environments[scene].title} · ${seasonNames[seasons.indexOf(season)]}<small>主题配色</small></h2>
@@ -860,7 +958,7 @@ import { installLandscape } from "./landscape.js";
     all("nav a").forEach((x) =>
       x.setAttribute("aria-current", x.hash === "#" + page ? "page" : "false"),
     );
-    group = 0;
+    group = hash === "forms" ? 2 : 0;
     finder.value = "";
     filterBar.scrollLeft = 0;
     filter();

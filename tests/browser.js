@@ -1,3 +1,4 @@
+import { checkFields, checkFormData } from "./fields.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
@@ -26,7 +27,7 @@ import { pathToFileURL } from "node:url";
         .evaluate((el) => el.value);
     const visibleCount = () => page.locator(".card:visible").count();
     await page.goto(url);
-    assert.equal(await visibleCount(), 32);
+    assert.equal(await visibleCount(), 44);
     // Exercise an interrupted press across two render cycles, including a long hold.
     const leaf = page.locator("n-button button").first();
     const outline = leaf.locator("svg > path").first();
@@ -175,9 +176,19 @@ import { pathToFileURL } from "node:url";
     assert.equal(await val("n-number"), "4");
     await click('n-progress [aria-label="增加进度"]');
     assert.equal(await val("n-progress"), "70");
-    await page.selectOption("n-select select", "林间空地");
+    await click("n-select .nu-trigger");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    assert.equal(await val("n-select"), "林间空地");
     await page.fill("n-search input", "银杏");
-    await page.fill("n-date input", "2025-06-20");
+    await page.keyboard.press("Escape");
+    await click("n-date .nu-trigger");
+    await page.keyboard.press("Shift+PageUp");
+    await page.keyboard.press("PageDown");
+    await page.keyboard.press("PageDown");
+    await click('n-date [data-day="2025-06-20"]');
+    assert.equal(await val("n-date"), "2025-06-20");
+    await checkFields(page);
     await page.fill("n-textarea textarea", "四季变换");
     await click("n-tags button");
     await click("n-tags button.nu-round");
@@ -187,8 +198,8 @@ import { pathToFileURL } from "node:url";
     assert.equal(await val("n-tabs"), "冬");
     await click("n-steps button:last-child");
     await click("n-crumb button");
-    await click("n-menu > button");
-    await click("n-menu .nu-float button");
+    await click("n-menu .nu-trigger");
+    await click("n-menu .nu-option");
     await click("n-collapse summary");
     await click("n-carousel button:last-child");
     await click("n-badge button");
@@ -271,7 +282,7 @@ import { pathToFileURL } from "node:url";
       assert.deepEqual(issues, [], String(w) + "px " + issues);
     }
     await page.setViewportSize({ width: 375, height: 750 });
-    for (let i = 1; i <= 32; i++) {
+    for (let i = 1; i <= 44; i++) {
       await click(".card:nth-child(" + i + ") .inspect");
       const result = await page.evaluate(() => {
         const d = document.querySelector("#details");
@@ -308,13 +319,14 @@ import { pathToFileURL } from "node:url";
       }
       await click("#details .close");
     }
-    console.log("32 details OK");
+    console.log("44 details OK");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(pathToFileURL("example.html").href);
     assert.equal(
       await page.evaluate(() => document.querySelector("form").checkValidity()),
       false,
     );
+    await checkFormData(page);
     await page.fill("n-input input", "雪松");
     assert.equal(
       await page.evaluate(() => document.querySelector("form").checkValidity()),

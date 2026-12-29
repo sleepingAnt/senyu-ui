@@ -603,68 +603,6 @@ n-tags {
   width: 26px;
   rotate: 10deg;
 }
-.nu-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-.nu-field :is(input, select, textarea) {
-  width: 100%;
-  min-height: 50px;
-  padding: 12px 14px 12px 54px;
-  appearance: none;
-  outline: none;
-  background: var(--paper);
-  border: 1px solid color-mix(in srgb, var(--edge), var(--bark) 25%);
-  border-radius: 15px;
-  box-shadow:
-    inset 0 2px 3px var(--depth),
-    0 1px 2px var(--glow);
-  transition:
-    box-shadow 0.25s,
-    border 0.25s;
-}
-.nu-field input::placeholder,
-.nu-field textarea::placeholder {
-  color: var(--muted);
-}
-.nu-field :is(input, select, textarea):focus {
-  box-shadow: 0 0 0 4px var(--tint);
-  border-color: var(--moss);
-}
-.nu-field select,
-n-date input {
-  cursor: pointer;
-}
-.nu-field select,
-n-search input {
-  padding-right: 44px;
-}
-.nu-field .nu-icon {
-  position: absolute;
-  right: 15px;
-  pointer-events: none;
-  color: var(--fern);
-}
-.nu-field .nu-art {
-  position: absolute;
-  width: 31px;
-  height: 36px;
-  left: 12px;
-  transform-origin: bottom center;
-  transition: transform 0.4s var(--spring);
-}
-.nu-field:focus-within .nu-art {
-  transform: translateY(-2px) scale(1.15) rotate(-9deg);
-}
-.nu-field textarea {
-  resize: vertical;
-  min-height: 86px;
-}
-n-textarea .nu-art {
-  top: 8px;
-}
 n-textarea output {
   font-size: 12px;
   color: var(--muted);
@@ -975,18 +913,6 @@ n-badge output {
   padding: 6px;
   min-width: 100%;
   top: calc(100% + 6px);
-}
-.nu-float button {
-  display: block;
-  min-height: 38px;
-  text-align: left;
-  width: 100%;
-  border-radius: 9px;
-  padding-inline: 14px;
-  white-space: nowrap;
-}
-.nu-float button:hover {
-  background: var(--tint);
 }
 n-tooltip .nu-float {
   top: auto;
@@ -1651,4 +1577,754 @@ n-progress[status="error"] output {
 .nu-swarm i:after {
   left: 3px;
   transform: rotate(41deg);
+}
+/* Painted field materials */
+.nu:has(> .nu-field) {
+  width: min(100%, 306px);
+}
+.nu-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  isolation: isolate;
+}
+.nu-frame {
+  --pigment: var(--moss);
+  --line: color-mix(in srgb, var(--pigment) 80%, var(--bark));
+  --rim: color-mix(in srgb, var(--pigment) 39%, var(--surface));
+  --sheet: color-mix(in srgb, var(--pigment) 9%, var(--surface));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  filter: drop-shadow(0 3px 2px var(--depth));
+  transition: filter 0.34s;
+}
+.nu-frame[data-material="wood"] {
+  --pigment: #be843c;
+  --line: #a46c32;
+}
+.nu-frame[data-material="water"] {
+  --pigment: #479f9d;
+  --line: #458b87;
+}
+.nu-frame[data-material="petal"] {
+  --pigment: #dc8985;
+  --line: #b77d65;
+}
+.nu-frame > svg,
+.nu-vista > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.nu-frame > svg {
+  transition: transform 0.4s var(--spring);
+}
+.nu-sprig {
+  position: absolute;
+  width: 53px;
+  height: 58px;
+  bottom: 7%;
+  left: -3px;
+  transform-origin: 33% 85%;
+  transition: transform 0.55s var(--spring);
+  filter: drop-shadow(0 2px 1px #57340939);
+}
+.nu-sprig .nu-art {
+  position: absolute;
+  bottom: 5%;
+  left: 14%;
+  width: 73%;
+  rotate: -31deg;
+}
+.nu-sprig .nu-art + .nu-art {
+  width: 57%;
+  rotate: 18deg;
+  bottom: 3%;
+  left: 40%;
+  transform-origin: 20% 80%;
+  transition: transform 0.65s var(--spring);
+}
+.nu-beads,
+.nu-beads:after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  top: 10%;
+  right: 16%;
+  background: radial-gradient(
+    circle at 34% 27%,
+    white 9%,
+    #fff9 18%,
+    #4673626e 50%,
+    #efffffaa 72%
+  );
+  box-shadow: 0 1px 1px #143f2e56;
+  transition: translate 0.6s var(--ease);
+}
+.nu-beads:after {
+  width: 5px;
+  height: 5px;
+  top: 2px;
+  left: 11px;
+}
+.nu-field:focus-within .nu-frame,
+.nu-field:has([aria-expanded="true"]) .nu-frame {
+  filter: drop-shadow(0 3px 3px var(--depth)) drop-shadow(0 0 3px var(--rim));
+}
+.nu-field:focus-within .nu-sprig,
+.nu-field:has([aria-expanded="true"]) .nu-sprig {
+  transform: translateX(-4px) rotate(-9deg) scale(1.08);
+}
+.nu-field:focus-within .nu-sprig .nu-art + .nu-art {
+  transform: rotate(14deg) scale(1.04);
+}
+.nu-field:focus-within .nu-beads {
+  translate: 19px 1px;
+}
+.nu-field :is(input, textarea, button.nu-trigger) {
+  width: 100%;
+  padding: 0 24px 0 57px;
+  min-height: 56px;
+  appearance: none;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+}
+.nu-field :is(input, textarea, .nu-trigger):focus-visible {
+  outline: 2px solid var(--fern);
+  outline-offset: 2px;
+  border-radius: 25px;
+}
+.nu-field :is(input, textarea)::placeholder,
+.nu-field .nu-blank {
+  color: color-mix(in srgb, var(--ink) 38%, var(--muted));
+}
+.nu-field button.nu-trigger {
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+  padding-right: 18px;
+}
+.nu-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.nu-trigger > .nu-icon,
+.nu-field > .nu-icon,
+.nu-field > .nu-reveal {
+  color: var(--fern);
+  transition: transform 0.35s var(--spring);
+}
+.nu-trigger[aria-expanded="true"] > .nu-icon {
+  transform: rotate(180deg);
+}
+:is(n-date, n-date-range) .nu-trigger[aria-expanded="true"] > .nu-icon {
+  transform: rotate(9deg) scale(1.16);
+}
+n-date-range .nu-trigger span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.nu-field > .nu-icon,
+.nu-field > .nu-reveal {
+  position: absolute;
+  right: 17px;
+}
+.nu-field > .nu-icon {
+  pointer-events: none;
+}
+.nu-field > .nu-reveal {
+  right: 9px;
+  width: 42px;
+  height: 42px;
+}
+.nu-reveal[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  width: 23px;
+  height: 2px;
+  background: var(--fern);
+  rotate: -45deg;
+}
+.nu-field :is(input[type="search"], input[type="password"]),
+n-password .nu-field input {
+  padding-right: 45px;
+}
+.nu-field textarea {
+  min-height: 108px;
+  resize: vertical;
+  padding: 19px 24px 14px 56px;
+  line-height: 1.65;
+}
+n-textarea .nu-sprig {
+  bottom: auto;
+  top: 5%;
+}
+@media (max-width: 520px) {
+  .nu-field :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+/* One floating surface for listboxes, calendars and palettes. */
+.nu-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  z-index: 1000;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--moss) 42%, var(--edge));
+  border-radius: 22px 22px 19px 19px;
+  background: linear-gradient(155deg, var(--surface) 68%, var(--tint));
+  color: var(--ink);
+  font: 15px/1.45 var(--sans);
+  box-shadow:
+    0 16px 38px #24381826,
+    0 4px 9px #3e2f121c;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.nu-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 61px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nu-caption {
+  font: 600 17px/1.4 var(--serif);
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 6px;
+}
+.nu-vista {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--tint), var(--surface) 87%);
+  pointer-events: none;
+}
+.nu-vista .nu-art {
+  position: absolute;
+  width: 53px;
+  bottom: -5px;
+  left: -3px;
+  rotate: -18deg;
+}
+.nu-vista .nu-art:nth-of-type(2) {
+  right: -12px;
+  left: auto;
+  rotate: -68deg;
+}
+.nu-vista .nu-art:last-child {
+  right: 23px;
+  left: auto;
+  width: 25px;
+  bottom: 0;
+}
+.nu-body {
+  padding: 8px;
+  max-height: 269px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--moss) transparent;
+}
+.nu-panel button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.nu-option {
+  position: relative;
+  width: 100%;
+  min-height: 45px;
+  padding: 7px 15px;
+  display: flex;
+  gap: 13px;
+  border-radius: 10px 19px 10px 19px;
+  text-align: start;
+  justify-content: flex-start;
+  transition: background 0.18s;
+  animation: nu-unfold 0.22s var(--ease) backwards;
+  animation-delay: calc(25ms * var(--order));
+}
+.nu-option span:not(.nu-art) {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.nu-option .nu-art {
+  width: 26px;
+  flex: none;
+  transition: transform 0.38s var(--spring);
+}
+.nu-option + .nu-option:before {
+  content: "";
+  height: 1px;
+  position: absolute;
+  top: 0;
+  left: 53px;
+  right: 18px;
+  background: linear-gradient(to right, var(--edge), transparent);
+}
+.nu-option.nu-picked {
+  color: var(--fern);
+  font-weight: 600;
+  background: var(--tint);
+}
+.nu-option:is(.nu-current, :hover) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fern) 54%, transparent);
+  background: color-mix(in srgb, var(--tint) 66%, var(--surface));
+}
+.nu-option.nu-current .nu-art {
+  transform: scale(1.2) rotate(-12deg);
+}
+.nu-empty {
+  padding: 19px;
+  text-align: center;
+  color: var(--muted);
+}
+@keyframes nu-unfold {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+.nu-calendar .nu-cover {
+  min-height: 71px;
+}
+.nu-monthbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 78%;
+  margin-bottom: 6px;
+}
+.nu-monthbar button,
+.nu-cal-actions button {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  color: var(--fern);
+}
+.nu-monthbar button.nu-period {
+  background: none;
+  font: 600 19px var(--serif);
+  color: var(--ink);
+}
+.nu-calendar .nu-body {
+  padding: 6px 12px 8px;
+  max-height: none;
+  overflow: visible;
+}
+.nu-calendar table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.nu-calendar td {
+  padding: 0;
+  height: 39px;
+}
+.nu-calendar th {
+  font-size: 13px;
+  color: var(--muted);
+  height: 33px;
+  font-weight: 500;
+}
+.nu-calendar td button {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 38px;
+  min-height: 34px;
+  border-radius: 50%;
+  position: relative;
+  transition:
+    background 0.18s,
+    scale 0.23s var(--spring);
+}
+.nu-calendar .nu-adjacent {
+  color: var(--muted);
+  opacity: 0.58;
+}
+.nu-calendar td button[aria-current="date"]:after {
+  position: absolute;
+  bottom: 3px;
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 90% 0 90% 0;
+  background: currentColor;
+}
+.nu-calendar td.nu-between {
+  background: linear-gradient(
+    transparent 9%,
+    var(--tint) 9% 91%,
+    transparent 91%
+  );
+}
+.nu-calendar button:enabled:hover,
+.nu-clock button:hover,
+.nu-cal-actions button:hover {
+  background-color: var(--tint);
+  color: var(--ink);
+}
+.nu-calendar td button.nu-picked,
+.nu-periods button[aria-pressed="true"],
+.nu-clock button[aria-pressed="true"] {
+  background: var(--fern);
+  color: var(--surface);
+  border-radius: 50% 12% 50% 26%;
+  opacity: 1;
+  box-shadow: 0 2px 4px var(--depth);
+}
+.nu-calendar td button:enabled:hover {
+  scale: 1.08;
+}
+.nu-calendar td button:focus-visible {
+  outline-offset: 1px;
+}
+.nu-periods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.nu-periods button {
+  height: 59px;
+  border-radius: 14px;
+}
+.nu-periods .nu-art {
+  width: 23px;
+}
+.nu-cal-actions {
+  border-top: 1px solid var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 11px;
+  gap: 6px;
+}
+.nu-cal-actions button {
+  border-radius: 16px;
+  min-width: 55px;
+  font-weight: 600;
+}
+.nu-cal-actions span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.nu-clock {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  padding: 10px;
+}
+.nu-clock b {
+  font-size: 13px;
+  color: var(--muted);
+}
+.nu-clock [role="group"] {
+  height: 190px;
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.nu-clock button {
+  display: flex;
+  width: 92%;
+  margin: auto;
+  height: 39px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 18px;
+}
+.nu-clock button[aria-pressed="true"] {
+  border-radius: 18px;
+}
+.nu-palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  gap: 6px;
+  padding: 14px;
+}
+.nu-palette button,
+n-color .nu-trigger i {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 75% 16% 70% 22%;
+  background:
+    radial-gradient(ellipse at 29% 18%, #ffffff65, transparent 54%),
+    var(--pigment);
+  box-shadow: inset 0 -3px 4px #24160629;
+  transition: scale 0.3s var(--spring);
+}
+n-color .nu-trigger i {
+  width: 18px;
+  height: 18px;
+}
+.nu-palette button:hover {
+  scale: 1.12;
+}
+.nu-palette button .nu-icon {
+  color: white;
+  filter: drop-shadow(0 0 1px #000);
+  opacity: 0;
+}
+.nu-palette button[aria-pressed="true"] .nu-icon {
+  opacity: 1;
+}
+@media (max-height: 480px) {
+  .nu-calendar td {
+    height: 32px;
+  }
+  .nu-calendar td button {
+    min-height: 28px;
+    height: 31px;
+    aspect-ratio: auto;
+  }
+  .nu-calendar .nu-cover {
+    min-height: 48px;
+  }
+}
+
+/* Form accessories and structured data */
+.nu-field textarea:not([hidden]) {
+  min-height: 104px;
+  padding: 17px 22px 13px 55px;
+}
+
+n-segmented.nu {
+  border: 1px solid var(--edge);
+  background: var(--tint);
+  border-radius: 25px 10px;
+  padding: 4px;
+  flex-wrap: wrap;
+}
+n-segmented button {
+  min-height: 42px;
+  padding: 6px 11px;
+  border-radius: 21px 7px;
+  transition:
+    background 0.26s,
+    color 0.26s;
+}
+n-segmented .nu-art {
+  width: 21px;
+  transition: transform 0.4s var(--spring);
+}
+n-segmented [aria-checked="true"] {
+  background: var(--fern);
+  color: var(--surface);
+}
+n-segmented [aria-checked="true"] .nu-art {
+  transform: rotate(-14deg) scale(1.19);
+}
+n-pin.nu {
+  display: flex;
+  width: min(100%, 300px);
+  gap: 5px;
+  min-height: 48px;
+}
+n-pin input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+n-pin > span {
+  width: 46px;
+  min-width: 0;
+  position: relative;
+  transition: translate 0.25s var(--spring);
+}
+n-pin b {
+  position: absolute;
+  inset: 14%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-radius: 50%;
+  color: var(--ink);
+  font: 600 19px var(--serif);
+}
+n-pin:focus-within .nu-at {
+  outline: 2px solid var(--fern);
+  outline-offset: 1px;
+  border-radius: 50%;
+  translate: 0 -4px;
+}
+n-transfer.nu {
+  width: min(100%, 314px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
+  gap: 7px;
+}
+n-transfer > div {
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  background: linear-gradient(var(--surface), var(--tint));
+  height: 159px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+n-transfer b {
+  display: block;
+  position: sticky;
+  top: 0;
+  padding: 6px;
+  color: var(--fern);
+  background: var(--tint);
+  text-align: center;
+  font: 600 14px var(--serif);
+}
+n-transfer label {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 5px;
+  padding: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+n-transfer input {
+  margin: 0;
+  accent-color: var(--fern);
+  flex: none;
+}
+n-transfer .nu-art {
+  width: 19px;
+  flex: none;
+}
+n-transfer section {
+  display: grid;
+  gap: 10px;
+}
+n-transfer button,
+n-upload button,
+n-alert div button {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  background: var(--tint);
+  color: var(--fern);
+  border-radius: 50%;
+}
+n-upload.nu,
+n-alert.nu {
+  width: min(100%, 310px);
+  gap: 6px;
+}
+n-upload label,
+n-alert div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border-radius: 23px 7px;
+  background: linear-gradient(145deg, var(--surface), var(--tint));
+  border: 1px dashed var(--moss);
+}
+n-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+n-upload label:focus-within {
+  outline: 2px solid var(--fern);
+}
+n-upload label > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+n-upload .nu-art,
+n-alert .nu-art {
+  width: 32px;
+  flex: none;
+}
+n-alert div {
+  border-style: solid;
+  padding: 10px;
+}
+n-alert div span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+n-alert > button {
+  color: var(--fern);
+  min-height: 40px;
+}
+n-timeline ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+n-timeline li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 38px;
+  position: relative;
+  font-size: 14px;
+}
+n-timeline li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 60%;
+  height: 85%;
+  width: 2px;
+  background: var(--moss);
+}
+n-timeline li b {
+  font-family: var(--serif);
+  white-space: nowrap;
+}
+n-timeline .nu-art {
+  width: 25px;
+  flex: none;
+  position: relative;
+}
+@media (max-width: 420px) {
+  n-transfer label {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  n-segmented button {
+    padding-inline: 6px;
+  }
 }

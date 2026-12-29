@@ -1,6 +1,6 @@
 {
   "name": "@senyu/nature-ui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Procedural botanical Web Components with motion and seasonal habitats",
   "main": "./src/index.js",

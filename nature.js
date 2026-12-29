@@ -203,7 +203,7 @@
           id,
           title,
           place2,
-          horizon,
+          horizon2,
           shape,
           symbol,
           fruit2,
@@ -216,7 +216,7 @@
             id,
             title,
             place: place2,
-            horizon,
+            horizon: horizon2,
             shape,
             symbol,
             fruit: fruit2,
@@ -424,7 +424,7 @@
     return s;
   }
   function flower(type, h) {
-    const palette = {
+    const palette2 = {
       daisy: ["#fffeef", "#fff8df", "#dbcca2", "#bc9d65"],
       cherry: ["#ffe3da", "#ffafae", "#df576c", "#9b2839"],
       sunflower: ["#fff7aa", "#ffc51c", "#e3720b", "#a34004"],
@@ -434,9 +434,9 @@
     }[type] || h.bloom;
     const count = { cherry: 5, sunflower: 17, daisy: 13, orchid: 5, campion: 5, lotus: 9 }[type] || 8;
     const p = count === 5 ? "M0 0 C-16 -8 -36 -35 -7 -48 L0 -42 7 -48 C36 -35 16 -8 0 0" : "M0 0 Q-25 -33 0 -48 Q23 -35 0 0";
-    const floret = path(p, "url(#@petal)", palette[3], 0.6) + line(
+    const floret = path(p, "url(#@petal)", palette2[3], 0.6) + line(
       "M0 -8L0 -39M-1 -12Q-7 -22 -6 -31M1 -11Q6 -20 7 -30",
-      palette[3],
+      palette2[3],
       1,
       0.36
     );
@@ -450,7 +450,7 @@
         floret
       )
     );
-    return gradient("petal", palette) + gradient("pollen", ["#ffeb80", "#ffb82b", "#9c470a"], true) + ring(1, 0) + (count >= 8 ? ring(0.78, 180 / count) : "") + oval(50, 50, 14, 14, "url(#@pollen)") + repeat(
+    return gradient("petal", palette2) + gradient("pollen", ["#ffeb80", "#ffb82b", "#9c470a"], true) + ring(1, 0) + (count >= 8 ? ring(0.78, 180 / count) : "") + oval(50, 50, 14, 14, "url(#@pollen)") + repeat(
       32,
       (i) => oval(
         50 + Math.cos(i * 2.4) * Math.sqrt(i) * 2.4,
@@ -497,7 +497,7 @@
   }
   function crossSection(type) {
     const stone = type === "stone", frozen = type === "ice", bamboo = type === "bamboo";
-    const palette = frozen ? dropFill : bamboo ? ["#fbeb9e", "#d0de65", "#729139", "#33552b"] : wood;
+    const palette2 = frozen ? dropFill : bamboo ? ["#fbeb9e", "#d0de65", "#729139", "#33552b"] : wood;
     const rings = repeat(13, (i) => {
       const r = 4 + i * 3.47;
       return line(
@@ -505,19 +505,19 @@
           const a = j / 99 * 2 * Math.PI, R = r * (1 + 0.024 * Math.sin(a * 5) + 0.03 * Math.sin(a * 3 + i * 0.19));
           return pt(49 + R * Math.cos(a), 51 + R * Math.sin(a)) + " ";
         }),
-        palette[3],
+        palette2[3],
         i % 4 ? 1.1 : 2,
         0.55
       );
     });
-    return gradient("ring", palette, true) + oval(50, 50, 48, 48, palette[3]) + repeat(
+    return gradient("ring", palette2, true) + oval(50, 50, 48, 48, palette2[3]) + repeat(
       35,
       (i) => place(
         50,
         50,
         i * 360 / 35,
         1,
-        oval(0, 42, 5, 7, i % 3 ? palette[2] : palette[3])
+        oval(0, 42, 5, 7, i % 3 ? palette2[2] : palette2[3])
       )
     ) + oval(50, 50, 42, 42, "url(#@ring)") + (stone || frozen ? repeat(
       8,
@@ -1090,7 +1090,7 @@
     const meter = $("progress"), walker = $(".nu-walker"), route = $(".nu-route");
     const draw = insect(walker, worm);
     meter.setAttribute("aria-label", a("label", "\u4EFB\u52A1\u8FDB\u5EA6"));
-    let shown = 0, target = 0, frame = 0, running = false, prev = null, visible = false, px = 0, travel = 0;
+    let shown = 0, target = 0, frame2 = 0, running = false, prev = null, visible = false, px = 0, travel = 0;
     const run = $(".nu-run"), [minus, plus] = el.querySelectorAll("button");
     const step = Math.abs(+a("step", 10)) || 10;
     const status = () => ["paused", "error", "indeterminate"].includes(a("status")) ? a("status") : "active";
@@ -1104,15 +1104,15 @@
       if (play) schedule();
     }
     function schedule() {
-      if (!frame && visible && !document.hidden)
-        frame = requestAnimationFrame(tick);
+      if (!frame2 && visible && !document.hidden)
+        frame2 = requestAnimationFrame(tick);
     }
     function pose() {
       walker.style.left = shown * 100 + "%";
       draw(travel, shown === 1 || status() === "error");
     }
     function tick(now) {
-      frame = 0;
+      frame2 = 0;
       const dt = prev == null ? 0 : Math.min(48, now - prev);
       prev = now;
       if (running) set(Math.min(max, +el.value + max * dt / 7e3), "input");
@@ -1175,8 +1175,8 @@
         prev = null;
         schedule();
       } else {
-        cancelAnimationFrame(frame);
-        frame = 0;
+        cancelAnimationFrame(frame2);
+        frame2 = 0;
         prev = null;
       }
     });
@@ -1205,25 +1205,25 @@
     el.cleanup = () => {
       observer.disconnect();
       resize.disconnect();
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(frame2);
       document.removeEventListener("visibilitychange", wake);
       el.syncProgress = null;
     };
   }
   function flexibleLeaf(button) {
-    let frame = 0, deflection = 0, velocity = 0, goal = 0, previous;
+    let frame2 = 0, deflection = 0, velocity = 0, goal = 0, previous;
     let nodes = [];
     function start(d) {
       if (!motion() && !deflection) return;
       goal = d;
-      if (frame) return;
+      if (frame2) return;
       if (!nodes.length || !button.contains(nodes[0][0])) {
         nodes = [
           ...button.querySelectorAll(".nu-art:first-child > svg > path")
         ].map((p) => [p, p.getAttribute("d")]);
       }
       previous = performance.now();
-      frame = requestAnimationFrame(step);
+      frame2 = requestAnimationFrame(step);
     }
     function step(now) {
       const dt = Math.min(0.03, (now - previous) / 1e3);
@@ -1254,7 +1254,7 @@
           "translate(" + deflection * (i === 2 ? -0.52 : 0.36) + " " + warp(x, 50) + ")"
         );
       });
-      frame = done ? 0 : requestAnimationFrame(step);
+      frame2 = done ? 0 : requestAnimationFrame(step);
     }
     button.onpointerdown = () => start(11);
     function release() {
@@ -1265,7 +1265,7 @@
     button.onpointerleave = () => {
       if (goal) release();
     };
-    return () => cancelAnimationFrame(frame);
+    return () => cancelAnimationFrame(frame2);
   }
   function pond(el, input) {
     const rail = el.querySelector(".nu-rail");
@@ -1308,7 +1308,7 @@
     });
   }
 
-  // src/index.js
+  // src/ui.js
   var paths = {
     wind: "M2 8h9a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 0-3-3 M4 16h9a3 3 0 1 1-3 3",
     sun: "M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
@@ -1345,6 +1345,976 @@
     /[&<>"']/g,
     (symbol) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[symbol]
   );
+
+  // src/field-art.js
+  var series = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
+  function frame(id, material, specimen2) {
+    const random = randomSequence(864);
+    const shape = material === "wood" ? "M3 15 Q8 2 29 4 C76 7 107 1 162 4 S249 1 291 6 Q302 17 296 34 Q299 56 277 56 C193 53 148 61 74 56 Q34 54 16 56 Q0 55 3 39Z" : material === "leaf" ? "M2 36Q6 3 41 4 Q102 1 177 4 T296 11Q299 55 267 56 Q182 59 99 56T9 50Z" : "M3 29Q3 3 32 4Q149 0 269 4Q298 4 297 31Q295 58 267 56Q160 60 26 56Q2 55 3 29Z";
+    const texture = material === "wood" ? series(23, (i) => {
+      const y = 2 + i * 2.6;
+      return `<path d="M0 ${y} Q43 ${y - 6 * random()} 90 ${y} T181 ${y - 1} Q211 ${y + random() * 9 - 4} 244 ${y} T305 ${y - 1}" opacity="${0.08 + random() * 0.19}" />`;
+    }) + series(
+      6,
+      (i) => `<ellipse cx="252" cy="10" rx="${7 + i * 5}" ry="${1 + i * 1.8}" opacity=".25"/>`
+    ) : material === "water" ? series(
+      15,
+      (i) => `<path d="M${random() * 260} ${random() * 55}q12 2 32 0t37 0" opacity=".24"/>`
+    ) : series(
+      18,
+      (i) => `<path d="M${i * 18 - 8} 57q27 -23 32 -56m-19 39l24 -11m-14 -6l-6 -17" opacity=".18"/>`
+    );
+    return `<span aria-hidden="true" class="nu-frame" data-material="${material}"><svg viewBox="0 0 300 60" preserveAspectRatio="none">
+ <defs><linearGradient id="${id}-wash" x1="0" y1="0" x2=".04" y2="1"><stop stop-color="var(--rim)"/><stop offset=".19" stop-color="var(--sheet)"/><stop offset=".68" stop-color="var(--surface)"/><stop offset="1" stop-color="var(--rim)"/></linearGradient>
+ <clipPath id="${id}-cut"><path d="${shape}"/></clipPath></defs>
+ <path d="${shape}" fill="url(#${id}-wash)" stroke="var(--line)" stroke-width="1.15"/>
+ <g clip-path="url(#${id}-cut)" stroke="var(--line)" stroke-width=".77" fill="none">
+ ${texture}
+ <path d="${shape}" stroke="var(--glow)" stroke-width="5"/>
+ <path d="${shape}" transform="translate(4 3) scale(.973 .90)" opacity=".5"/>
+ </g></svg>
+ <span class="nu-sprig">${art(material === "water" ? "lotus" : "bud")}${art(specimen2)}</span>
+ <span class="nu-beads"></span></span>`;
+  }
+  function vista() {
+    const h = currentHabitat();
+    const ridge = horizon(h) || series(21, (i) => {
+      const x = i < 11 ? i * 8 : 328 - (i - 11) * 8, y = 12 + Math.abs(i - 10) * 2 + i % 3 * 4;
+      return `<path transform="translate(${x} 65)" d="M-9 0L0 -${y}L9 0Z" opacity=".${i % 5 + 2}"/>`;
+    });
+    return `<span class="nu-vista" aria-hidden="true"><svg viewBox="0 0 328 66" preserveAspectRatio="none">
+ <circle cx="245" cy="19" r="12" fill="#ffcb6b" opacity=".67"/>
+ <g fill="var(--moss)"><path d="M0 15 Q47 6 91 44T190 51Q225 42 256 29T328 14V66H0" opacity=".16"/>
+ <path d="M0 20Q65 39 94 53T200 58Q302 38 328 22V66H0" opacity=".28"/>${ridge}</g>
+ <path d="M0 44Q46 50 63 58T194 63Q302 59 328 44V66H0" fill="var(--fern)" opacity=".45"/>
+ <path d="M65 12q5 0 7 4q2 -4 7 -4m-22 10q3 0 5 3q2 -3 6 -3" fill="none" stroke="var(--fern)"/>
+ </svg>${art(["dune", "cactus", "sea", "pond", "flood"].includes(h.horizon) ? "bud" : "fern")}${art("bud")}${art("marigold")}</span>`;
+  }
+  function horizon(h) {
+    const dry = h.horizon === "dune" || h.horizon === "cactus";
+    const water = h.wet;
+    if (dry)
+      return `<path fill="#d99958" opacity=".45" d="M0 30Q39 17 114 59T280 37Q305 22 328 26V66H0Z"/><path stroke="var(--fern)" stroke-width="6" stroke-linecap="round" fill="none" d="M40 61V23M40 43Q29 43 29 34M40 49Q54 48 54 37M282 60V31M282 45Q270 45 270 38"/>`;
+    if (water)
+      return `<path d="M0 45Q95 67 328 44V66H0" fill="#60a7b8" opacity=".49"/><path stroke="var(--surface)" d="M16 48h50m33 9h19m24 3h55m35 -6h36m-6 -4h28"/><g fill="var(--moss)">${series(7, (i) => `<ellipse cx="${i < 4 ? i * 21 : 320 - 24 * (i - 4)}" cy="${56 + 5 * Math.sin(i * 3.7)}" rx="15" ry="3"/>`)}</g>`;
+    if (["alpine", "tundra"].includes(h.horizon))
+      return '<path fill="var(--moss)" d="M0 33L42 11 72 35 95 30 138 65H0M328 17L260 53 247 37 189 65H328"/><path fill="#fff" d="M22 22L42 11 62 27 47 21 43 25 40 19Z"/>';
+    if (["savanna", "grass"].includes(h.horizon))
+      return series(
+        12,
+        (i) => `<path transform="translate(${i < 6 ? i * 9 : 328 - (i - 6) * 10} 65)" d="M0 0q1 -12 10 -${18 + i % 3 * 10}" stroke="var(--moss)" stroke-width="2" fill="none"/>`
+      );
+    return "";
+  }
+
+  // src/dates.js
+  var DAY = 864e5;
+  var formatDay = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+  function parseDay(s) {
+    if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(s)) return null;
+    const n = Date.parse(s + "T00:00:00Z") / DAY;
+    return Number.isInteger(n) && formatDay(n) === s ? n : null;
+  }
+  var localDay = (now = /* @__PURE__ */ new Date()) => Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY;
+  function parts(n) {
+    const d = new Date(n * DAY);
+    return {
+      year: d.getUTCFullYear(),
+      month: d.getUTCMonth(),
+      day: d.getUTCDate(),
+      weekday: (d.getUTCDay() + 6) % 7
+    };
+  }
+  function shiftMonth(n, delta) {
+    const { year, month, day } = parts(n);
+    return Date.UTC(
+      year,
+      month + delta,
+      Math.min(
+        day,
+        new Date(Date.UTC(year, month + delta + 1, 0)).getUTCDate()
+      )
+    ) / DAY;
+  }
+  function monthGrid(n) {
+    const start = n - parts(n).day + 1;
+    return Array.from({ length: 42 }, (_, i) => start - parts(start).weekday + i);
+  }
+
+  // src/calendar.js
+  function calendar({
+    el,
+    a,
+    panel,
+    button,
+    commit,
+    display,
+    close,
+    position
+  }) {
+    const range = el.localName === "n-date-range";
+    const min = parseDay(a("min")) ?? parseDay("1000-01-01");
+    const max = Math.max(min, parseDay(a("max")) ?? parseDay("9999-12-31"));
+    const inside = (n) => n !== null && n >= min && n <= max;
+    const clamp2 = (n) => Math.min(max, Math.max(min, n));
+    const raw = a("value").split(",").map(parseDay);
+    let chosen = raw.length === (range ? 2 : 1) && raw.every(inside) ? raw.sort((x, y) => x - y) : [];
+    let cursor, anchor = null, view = "days", today;
+    function save(fire) {
+      const text = chosen.map(formatDay);
+      display(
+        text.length ? range ? text.map((d) => d.slice(2).replaceAll("-", "/")).join(" \u2013 ") : text[0].replaceAll("-", " / ") : ""
+      );
+      commit(text.join(","), fire);
+    }
+    save(false);
+    panel.classList.add("nu-calendar");
+    const title = panel.querySelector(".nu-caption");
+    const body = panel.querySelector(".nu-body");
+    const header = title.parentElement;
+    const nav2 = (dir, name) => `<button type="button" data-jump="${dir}" aria-label="${name}">${icon(dir < 0 ? "left" : "right")}</button>`;
+    header.insertAdjacentHTML(
+      "beforeend",
+      `<div class="nu-monthbar">${nav2(-1, "\u4E0A\u4E00\u9875")}<button type="button" class="nu-period" aria-live="polite"></button>${nav2(1, "\u4E0B\u4E00\u9875")}</div>`
+    );
+    title.hidden = true;
+    const period = header.querySelector(".nu-period");
+    panel.insertAdjacentHTML(
+      "beforeend",
+      `<div class="nu-cal-actions"><button type="button" data-clear>\u6E05\u7A7A</button><span aria-live="polite"></span><button type="button" data-now>\u4ECA\u5929</button></div>`
+    );
+    const tip = panel.querySelector(".nu-cal-actions span");
+    const now = panel.querySelector("[data-now]");
+    const gridFocus = () => body.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
+    function render(focus = false) {
+      const { year, month } = parts(cursor);
+      const decade = Math.floor(year / 10) * 10;
+      const days = view === "days";
+      period.textContent = days ? year + " \u5E74 " + (month + 1) + " \u6708" : view === "months" ? year + " \u5E74" : decade + " \u2013 " + (decade + 9);
+      period.setAttribute(
+        "aria-label",
+        period.textContent + "\uFF0C" + (days ? "\u9009\u62E9\u6708\u4EFD" : view === "months" ? "\u9009\u62E9\u5E74\u4EFD" : "\u8FD4\u56DE\u65E5\u5386")
+      );
+      const bounds = days ? [
+        cursor - parts(cursor).day + 1,
+        shiftMonth(cursor - parts(cursor).day + 1, 1) - 1
+      ] : [
+        Date.UTC(view === "months" ? year : decade, 0, 1) / 864e5,
+        Date.UTC(view === "months" ? year + 1 : decade + 10, 0, 1) / 864e5 - 1
+      ];
+      header.querySelector('[data-jump="-1"]').disabled = bounds[0] <= min;
+      header.querySelector('[data-jump="1"]').disabled = bounds[1] >= max;
+      tip.textContent = range ? anchor === null ? "\u9009\u62E9\u5F00\u59CB\u65E5\u671F" : "\u9009\u62E9\u7ED3\u675F\u65E5\u671F" : chosen.map(formatDay).join("");
+      now.disabled = !inside(today);
+      if (days) {
+        const cells = monthGrid(cursor).map((n) => {
+          const d = parts(n), selected = anchor === null ? chosen.includes(n) : anchor === n;
+          const between = range && anchor === null && n > chosen[0] && n < chosen[1];
+          const iso = inside(n) ? formatDay(n) : "";
+          return `<td aria-selected="${selected || between}" class="${between ? "nu-between" : ""}"><button type="button" data-day="${iso}" aria-label="${iso || "\u4E0D\u53EF\u9009"}" tabindex="${n === cursor ? 0 : -1}" ${n === today ? 'aria-current="date"' : ""} ${inside(n) ? "" : "disabled"} class="${d.month !== month ? "nu-adjacent " : ""}${selected ? "nu-picked" : ""}">${d.day}</button></td>`;
+        });
+        const rows = Array.from(
+          { length: 6 },
+          (_, i) => "<tr>" + cells.slice(i * 7, i * 7 + 7).join("") + "</tr>"
+        );
+        body.innerHTML = `<table role="grid" aria-label="${period.textContent}" ${range ? 'aria-multiselectable="true"' : ""}><thead><tr>${[..."\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u65E5"].map((v) => '<th scope="col">' + v + "</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+      } else {
+        const months = view === "months";
+        body.innerHTML = '<div class="nu-periods">' + Array.from({ length: months ? 12 : 10 }, (_, i) => {
+          const start = Date.UTC(months ? year : decade + i, months ? i : 0, 1) / 864e5;
+          const ok = shiftMonth(start, months ? 1 : 12) - 1 >= min && start <= max;
+          const current = months ? i === month : decade + i === year;
+          return `<button type="button" data-period="${i}" tabindex="${current ? 0 : -1}" aria-pressed="${current}" ${ok ? "" : "disabled"}>${months ? art(["flake", "bud", "cherry", "marigold", "fern", "lotus", "sunflower", "sprig", "acorn", "maple", "cone", "flake"][i]) + (i + 1) + "\u6708" : decade + i}</button>`;
+        }).join("") + "</div>";
+      }
+      position();
+      if (focus) gridFocus();
+    }
+    function pick(n) {
+      if (!inside(n)) return;
+      if (range && anchor === null) {
+        anchor = n;
+        cursor = n;
+        render(true);
+        return;
+      }
+      chosen = range ? [Math.min(n, anchor), Math.max(n, anchor)] : [n];
+      close(true);
+      save(true);
+    }
+    panel.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      if (b.hasAttribute("data-clear")) {
+        chosen = [];
+        close(true);
+        save(true);
+        return;
+      }
+      if (b === now) {
+        pick(today);
+        return;
+      }
+      if (b.dataset.day) {
+        pick(parseDay(b.dataset.day));
+        return;
+      }
+      if (b === period) {
+        view = view === "days" ? "months" : view === "months" ? "years" : "days";
+        render();
+        return;
+      }
+      if (b.dataset.jump) {
+        cursor = clamp2(
+          shiftMonth(
+            cursor,
+            Number(b.dataset.jump) * { days: 1, months: 12, years: 120 }[view]
+          )
+        );
+        render();
+        if (b.disabled) period.focus();
+        return;
+      }
+      if (b.hasAttribute("data-period")) {
+        const { year, month } = parts(cursor);
+        const months = view === "months";
+        cursor = clamp2(
+          shiftMonth(
+            cursor,
+            months ? +b.dataset.period - month : (+b.dataset.period - year % 10) * 12
+          )
+        );
+        view = months ? "days" : "months";
+        render(true);
+      }
+    };
+    body.onpointerover = (e) => {
+      const hover = parseDay(e.target.closest("button")?.dataset.day);
+      if (anchor === null || hover === null) return;
+      for (const b of body.querySelectorAll("[data-day]:enabled")) {
+        const n = parseDay(b.dataset.day);
+        b.parentElement.classList.toggle(
+          "nu-between",
+          n >= Math.min(hover, anchor) && n <= Math.max(hover, anchor)
+        );
+      }
+    };
+    body.onkeydown = (e) => {
+      const { weekday } = parts(cursor);
+      const stride = view === "days" ? 7 : 3;
+      const jumps = {
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowUp: -stride,
+        ArrowDown: stride,
+        Home: -weekday,
+        End: 6 - weekday
+      };
+      if (e.key === "PageUp" || e.key === "PageDown") {
+        const stride2 = view === "years" ? 120 : view === "months" || e.shiftKey ? 12 : 1;
+        cursor = clamp2(shiftMonth(cursor, e.key === "PageUp" ? -stride2 : stride2));
+      } else if (Object.hasOwn(jumps, e.key)) {
+        const n = jumps[e.key];
+        cursor = clamp2(
+          view === "days" ? cursor + n : shiftMonth(cursor, view === "months" ? n : n * 12)
+        );
+      } else return;
+      e.preventDefault();
+      render(true);
+    };
+    return () => {
+      today = localDay();
+      cursor = chosen[0] ?? clamp2(today);
+      anchor = null;
+      view = "days";
+      render(true);
+    };
+  }
+
+  // src/fields.js
+  var values = (s) => [
+    ...new Set(
+      s.split(",").map((v) => v.trim()).filter(Boolean)
+    )
+  ];
+  var labels = {
+    input: "\u8F93\u5165\u6587\u5B57",
+    textarea: "\u8F93\u5165\u5185\u5BB9",
+    search: "\u641C\u7D22",
+    select: "\u9009\u62E9\u4E00\u9879",
+    "multi-select": "\u9009\u62E9\u591A\u9879",
+    cascader: "\u9009\u62E9\u8DEF\u5F84",
+    date: "\u9009\u62E9\u65E5\u671F",
+    "date-range": "\u9009\u62E9\u65E5\u671F\u8303\u56F4",
+    time: "\u9009\u62E9\u65F6\u95F4",
+    color: "\u9009\u62E9\u989C\u8272",
+    password: "\u5BC6\u7801",
+    menu: "\u83DC\u5355"
+  };
+  var draws = {
+    input: "marigold",
+    textarea: "fern",
+    search: "dew",
+    select: "acorn",
+    date: "marigold",
+    "date-range": "cherry",
+    time: "sunflower",
+    "multi-select": "berry",
+    color: "marigold",
+    password: "cone",
+    menu: "bud",
+    cascader: "fern"
+  };
+  function popup(el, button, panel) {
+    let listeners, enter;
+    const calendar2 = el.localName.startsWith("n-date");
+    const toggle = (flag) => button.setAttribute("aria-expanded", String(flag));
+    function position() {
+      if (panel.hidden) return;
+      const rect = button.getBoundingClientRect();
+      if (!rect.width || rect.bottom < 0 || rect.top > innerHeight) {
+        close();
+        return;
+      }
+      const vp = window.visualViewport;
+      const top = vp?.offsetTop || 0, left = vp?.offsetLeft || 0;
+      const width = vp?.width || innerWidth, height = vp?.height || innerHeight;
+      const below = height + top - rect.bottom - 14, above = rect.top - top - 14;
+      const w = Math.min(width - 16, Math.max(rect.width, calendar2 ? 338 : 269));
+      panel.style.width = w + "px";
+      const size = panel.scrollHeight + 2;
+      const up = below < size && above > below;
+      const center = Math.max(above, below) < Math.min(size, calendar2 ? 360 : 195);
+      const h = Math.min(size, center ? height - 16 : Math.max(above, below));
+      panel.style.maxHeight = Math.max(1, h) + "px";
+      panel.style.left = Math.max(
+        left + 8,
+        Math.min(rect.left + rect.width / 2 - w / 2, left + width - w - 8)
+      ) + "px";
+      panel.style.top = (center ? top + (height - h) / 2 : up ? rect.top - h - 6 : rect.bottom + 6) + "px";
+      panel.style.transformOrigin = up ? "bottom center" : "top center";
+    }
+    function close(restore = false) {
+      if (panel.hidden) return;
+      listeners?.abort();
+      enter?.cancel();
+      if (panel.hidePopover && panel.matches(":popover-open"))
+        panel.hidePopover();
+      panel.hidden = true;
+      toggle(false);
+      button.removeAttribute("aria-activedescendant");
+      if (restore) button.focus({ preventScroll: true });
+    }
+    function open() {
+      if (!panel.hidden || el.inert) return;
+      listeners = new AbortController();
+      const listen = (node, type, fn, capture = false) => node?.addEventListener(type, fn, { capture, signal: listeners.signal });
+      const outside = (e) => {
+        if (!el.contains(e.target)) close();
+      };
+      listen(document, "pointerdown", outside, true);
+      listen(document, "visibilitychange", () => {
+        if (document.hidden) close();
+      });
+      listen(document, "focusin", outside, true);
+      listen(el, "keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close(true);
+        }
+      });
+      listen(window, "resize", position);
+      listen(window.visualViewport, "resize", position);
+      listen(window.visualViewport, "scroll", position);
+      listen(
+        window,
+        "scroll",
+        (e) => {
+          if (!panel.contains(e.target)) position();
+        },
+        true
+      );
+      panel.querySelector(".nu-vista")?.remove();
+      panel.querySelector(".nu-cover").insertAdjacentHTML("afterbegin", vista());
+      panel.hidden = false;
+      if (panel.showPopover) {
+        panel.setAttribute("popover", "manual");
+        panel.showPopover();
+      }
+      if (button.getAttribute("role") === "combobox")
+        button.focus({ preventScroll: true });
+      toggle(true);
+      panel.scrollTop = 0;
+      api.prepare();
+      position();
+      if (motion())
+        enter = panel.animate(
+          [
+            { opacity: 0, transform: "scale(.965) translateY(-4px)" },
+            { opacity: 1, transform: "none" }
+          ],
+          { duration: 215, easing: "cubic-bezier(.19,.85,.27,1)" }
+        );
+    }
+    const api = { position, open, close };
+    button.setAttribute("aria-controls", panel.id);
+    toggle(false);
+    el.cleanup = () => close();
+    el.closePanel = close;
+    return api;
+  }
+  function field(el, a, $) {
+    const type = el.localName.slice(2), label = a("label", a("placeholder", labels[type]));
+    const search = type === "search", text = ["input", "search", "textarea", "password"].includes(type);
+    const hasPanel = !text || search;
+    const isDate = type.startsWith("date");
+    const material = search || type === "time" ? "water" : ["select", "menu", "multi-select", "cascader", "password"].includes(
+      type
+    ) ? "wood" : isDate ? "petal" : "leaf";
+    const placeholder = a("placeholder", a("label", labels[type]));
+    const control = text ? type === "textarea" ? '<textarea rows="3"></textarea>' : `<input type="${type === "password" ? "password" : search ? "search" : "text"}">` : `<button type="button" class="nu-trigger"><span></span>${icon(isDate ? "calendar" : "down")}</button>`;
+    const more = search ? icon("search") : type === "password" ? `<button class="nu-reveal" type="button" aria-label="\u663E\u793A\u5BC6\u7801" aria-pressed="false">${icon("eye")}</button>` : "";
+    el.innerHTML = `<div class="nu-field">${frame(el.uid, material, draws[type])}${control}${more}</div>${type === "textarea" ? "<output></output>" : ""}`;
+    const button = $("input,textarea,button");
+    const needed = el.hasAttribute("required");
+    button.setAttribute("aria-label", label);
+    if (needed) button.setAttribute("aria-required", "true");
+    const commit = (v, fire) => {
+      const changed = v !== el.value;
+      if (type === "password") {
+        el.secret = v;
+        el.formField?.setFormValue(v);
+      } else el.update(v);
+      const missing = needed && !v;
+      el.formField?.setValidity(
+        missing ? { valueMissing: true } : {},
+        missing ? "\u8BF7\u586B\u5199" + label : "",
+        button
+      );
+      if (fire && changed)
+        for (const event of ["input", "change"])
+          el.dispatchEvent(new Event(event, { bubbles: true }));
+    };
+    function display(value) {
+      if (text) {
+        button.value = value;
+        return;
+      }
+      const name = button.querySelector("span");
+      name.textContent = value || placeholder;
+      button.classList.toggle("nu-blank", !value);
+      button.setAttribute("aria-label", value ? label + "\uFF0C" + value : label);
+    }
+    if (text) {
+      button.placeholder = a("placeholder");
+      button.maxLength = Math.min(
+        1e5,
+        Math.max(
+          1,
+          Math.floor(+a("maxlength", type === "password" ? 256 : 60)) || 60
+        )
+      );
+      button.required = needed;
+      if (search) button.autocomplete = "off";
+      if (type === "password") {
+        button.autocomplete = a("autocomplete", "current-password");
+        const reveal = $(".nu-reveal");
+        reveal.onclick = () => {
+          const show = button.type === "password";
+          button.type = show ? "text" : "password";
+          reveal.setAttribute("aria-label", show ? "\u9690\u85CF\u5BC6\u7801" : "\u663E\u793A\u5BC6\u7801");
+          reveal.setAttribute("aria-pressed", show);
+          button.focus();
+        };
+      }
+      button.value = el.value;
+      const sync = () => {
+        commit(button.value, false);
+        if (type === "textarea")
+          $("output").textContent = button.value.length + " / " + button.maxLength;
+      };
+      button.oninput = button.onchange = sync;
+      sync();
+    }
+    if (!hasPanel) return;
+    el.insertAdjacentHTML(
+      "beforeend",
+      `<div hidden class="nu-panel" id="${el.uid}"><div class="nu-cover"><b class="nu-caption">${esc(label)}</b></div><div class="nu-body"></div></div>`
+    );
+    const panel = $(".nu-panel");
+    const api = popup(el, button, panel);
+    const ctx = { ...api, el, a, panel, button, commit, display, label };
+    const list = ["select", "multi-select", "search"].includes(type);
+    button.setAttribute("aria-haspopup", list ? "listbox" : "dialog");
+    if (!list) {
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-label", label);
+    }
+    api.prepare = isDate ? calendar(ctx) : type === "color" ? palette(ctx) : type === "time" ? timePicker(ctx) : choices(ctx, type);
+    if (!search) {
+      button.onclick = () => panel.hidden ? api.open() : api.close(true);
+      button.addEventListener("keydown", (e) => {
+        if (panel.hidden && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+          e.preventDefault();
+          api.open();
+        }
+      });
+    }
+  }
+  function choices({ el, a, panel, button, commit, display, open, close, position, label }, type) {
+    const all = values(a("options")), multi = type === "multi-select", search = type === "search", cascade = type === "cascader", menu = type === "menu";
+    const list = !cascade && !menu;
+    const body = panel.querySelector(".nu-body"), title = panel.querySelector(".nu-caption");
+    const names = [
+      "bud",
+      "fern",
+      "marigold",
+      "acorn",
+      "mushroom",
+      "lotus",
+      "sprig",
+      "berry"
+    ];
+    const images = a("images").split(",").map((s) => s.trim());
+    const specimens2 = new Map(
+      all.map((option, i) => [option, images[i] || names[i % names.length]])
+    );
+    let path2 = [], active2 = 0, items = [], matches = [], query = "", lastKey = 0;
+    if (list) {
+      button.setAttribute("role", "combobox");
+      if (search) button.setAttribute("aria-autocomplete", "list");
+      body.id = el.uid + "-list";
+      button.setAttribute("aria-controls", body.id);
+      body.setAttribute("role", "listbox");
+      body.setAttribute("aria-label", label);
+      if (multi) body.setAttribute("aria-multiselectable", "true");
+    }
+    const initial = a("value") || (type === "select" && !a("placeholder") ? all[0] || "" : "");
+    let selected = multi ? values(initial).filter((v) => all.includes(v)) : all.includes(initial) ? [initial] : [];
+    function save(fire) {
+      const text = cascade ? selected.join("").replaceAll("/", " \u203A ") : selected.join("\u3001");
+      if (type === "select" && a("images")) {
+        const chosen = specimens2.get(selected[0]) || "acorn";
+        el.querySelector(".nu-sprig").lastElementChild.outerHTML = art(chosen);
+      }
+      display(
+        multi && text.length > 12 ? selected[0] + " \u7B49 " + selected.length + " \u9879" : text
+      );
+      commit(selected.join(","), fire);
+    }
+    if (!search) save(false);
+    if (multi) {
+      panel.insertAdjacentHTML(
+        "beforeend",
+        '<div class="nu-cal-actions"><button type="button">\u6E05\u7A7A</button><span aria-live="polite"></span><button type="button">\u5B8C\u6210</button></div>'
+      );
+      const actions = panel.lastElementChild;
+      actions.firstElementChild.onclick = () => {
+        selected = [];
+        save(true);
+        render();
+      };
+      actions.lastElementChild.onclick = () => close(true);
+    }
+    function highlight(index, scroll) {
+      active2 = Math.max(0, Math.min(items.length - 1, index));
+      items.forEach(
+        (node, i) => node.classList.toggle("nu-current", i === active2)
+      );
+      if (!items.length) {
+        button.removeAttribute("aria-activedescendant");
+        return;
+      }
+      const item = items[active2];
+      if (list) button.setAttribute("aria-activedescendant", item.id);
+      else if (scroll) item.focus({ preventScroll: true });
+      if (scroll) item.scrollIntoView({ block: "nearest" });
+    }
+    function select(i) {
+      const v = matches[i];
+      if (v == null) return;
+      if (cascade) {
+        if (v === "..") {
+          path2.pop();
+          render();
+          return;
+        }
+        const key = [...path2, v].join("/");
+        if (!all.includes(key)) {
+          path2.push(v);
+          render();
+          return;
+        }
+        selected = [key];
+      } else if (multi) {
+        selected = selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v];
+        save(true);
+        render(i);
+        return;
+      } else selected = [v];
+      close(true);
+      save(true);
+    }
+    function render(index) {
+      const prefix = path2.length ? path2.join("/") + "/" : "";
+      matches = cascade ? [
+        ...path2.length ? [".."] : [],
+        ...new Set(
+          all.filter((s) => s.startsWith(prefix)).map((s) => s.slice(prefix.length).split("/")[0])
+        )
+      ] : search ? all.filter(
+        (s) => s.toLowerCase().includes(button.value.trim().toLowerCase())
+      ) : all;
+      if (cascade) title.textContent = path2.join(" \u203A ") || label;
+      if (multi)
+        panel.querySelector(".nu-cal-actions span").textContent = "\u5DF2\u9009 " + selected.length + " \u9879";
+      const chosen = search ? button.value : selected[0];
+      body.innerHTML = matches.map((v, i) => {
+        const back = cascade && v === "..";
+        const on = search ? v === chosen : selected.includes(prefix + v);
+        const child = cascade && !back && !all.includes(prefix + v);
+        return `<button type="button" id="${el.uid}-o-${i}" ${list ? 'role="option" aria-selected="' + on + '" tabindex="-1"' : ""} class="nu-option ${on ? "nu-picked" : ""}" style="--order:${Math.min(6, i)}">${back ? icon("left") : art(specimens2.get(prefix + v) || names[i % names.length])}<span>${back ? "\u8FD4\u56DE\u4E0A\u7EA7" : esc(v)}</span>${child ? icon("right") : on ? icon("check") : ""}</button>`;
+      }).join("") || '<div class="nu-empty" role="status">\u6CA1\u6709\u5339\u914D\u7684\u9009\u9879</div>';
+      items = [...body.querySelectorAll("button")];
+      items.forEach((node, i) => {
+        if (list) node.onmousedown = (e) => e.preventDefault();
+        node.onpointermove = () => {
+          if (i !== active2) highlight(i, false);
+        };
+        node.onclick = () => select(i);
+      });
+      position();
+      highlight(index ?? matches.indexOf(chosen), true);
+    }
+    if (search) {
+      button.addEventListener("click", () => {
+        if (panel.hidden) open();
+      });
+      button.addEventListener("input", (e) => {
+        if (!e.isComposing) panel.hidden ? open() : render();
+      });
+      button.addEventListener(
+        "compositionend",
+        () => panel.hidden ? open() : render()
+      );
+    }
+    const keydown = (e) => {
+      if (e.isComposing) return;
+      if (panel.hidden) {
+        if (search && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+          e.preventDefault();
+          open();
+        }
+        return;
+      }
+      if (e.key === "Tab" && list) {
+        close();
+        return;
+      }
+      if (!search && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const time = performance.now();
+        query = (time - lastKey < 650 ? query : "") + e.key.toLocaleLowerCase();
+        lastKey = time;
+        const index = matches.findIndex(
+          (v) => v.toLocaleLowerCase().startsWith(query)
+        );
+        if (index >= 0) {
+          e.preventDefault();
+          highlight(index, true);
+        }
+        return;
+      }
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        highlight(
+          (active2 + (e.key === "ArrowDown" ? 1 : -1) + items.length) % Math.max(1, items.length),
+          true
+        );
+      } else if (!search && ["Home", "End"].includes(e.key)) {
+        e.preventDefault();
+        highlight(e.key === "Home" ? 0 : items.length - 1, true);
+      } else if (list && (e.key === "Enter" || !search && e.key === " ")) {
+        e.preventDefault();
+        if (matches.length) select(active2);
+        else close();
+      } else if (cascade && path2.length && e.key === "ArrowLeft") {
+        e.preventDefault();
+        path2.pop();
+        render();
+      } else if (cascade && e.key === "ArrowRight") {
+        e.preventDefault();
+        select(active2);
+      }
+    };
+    (list ? button : body).addEventListener("keydown", keydown);
+    return () => {
+      path2 = [];
+      render();
+    };
+  }
+  function timePicker({ a, panel, commit, display, close, position }) {
+    const body = panel.querySelector(".nu-body");
+    const two = (n) => String(n).padStart(2, "0");
+    const step = Math.min(59, Math.max(1, Math.floor(+a("step", 1)) || 1));
+    let saved = /^([01]\d|2[0-3]):[0-5]\d$/.test(a("value")) ? a("value") : "";
+    let draft;
+    const save = (v, fire) => {
+      saved = v;
+      display(v);
+      commit(v, fire);
+    };
+    if (saved && Number(saved.slice(3)) % step) saved = "";
+    save(saved, false);
+    const groups = ["\u5C0F\u65F6", "\u5206\u949F"];
+    body.classList.add("nu-clock");
+    body.innerHTML = groups.map(
+      (label, i) => `<div><b>${label}</b><div role="group" aria-label="${label}">${Array.from({ length: i ? Math.ceil(60 / step) : 24 }, (_, n) => `<button type="button">${two(i ? n * step : n)}</button>`).join("")}</div></div>`
+    ).join("");
+    const columns = [...body.querySelectorAll("[role=group]")];
+    function update(i, v) {
+      draft[i] = v;
+      for (const node of columns[i].children) {
+        const on = node.textContent === v;
+        node.tabIndex = on ? 0 : -1;
+        node.setAttribute("aria-pressed", on);
+        if (on) columns[i].scrollTop = node.offsetTop - 55;
+      }
+    }
+    columns.forEach((col, i) => {
+      col.onclick = (e) => {
+        if (e.target.matches("button")) update(i, e.target.textContent);
+      };
+      col.onkeydown = (e) => {
+        if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+        e.preventDefault();
+        const next = e.key === "ArrowDown" ? e.target.nextElementSibling : e.target.previousElementSibling;
+        if (next) {
+          update(i, next.textContent);
+          next.focus();
+        }
+      };
+    });
+    panel.insertAdjacentHTML(
+      "beforeend",
+      '<div class="nu-cal-actions"><button type="button">\u6E05\u7A7A</button><button type="button">\u786E\u5B9A</button></div>'
+    );
+    panel.lastElementChild.firstElementChild.onclick = () => {
+      close(true);
+      save("", true);
+    };
+    panel.lastElementChild.lastElementChild.onclick = () => {
+      close(true);
+      save(draft.join(":"), true);
+    };
+    return () => {
+      draft = (saved || "08:00").split(":");
+      draft[1] = two(Math.floor(+draft[1] / step) * step);
+      position();
+      draft.forEach((v, i) => update(i, v));
+      body.querySelector('[tabindex="0"]').focus({ preventScroll: true });
+    };
+  }
+  function palette({ a, button, panel, commit, display, close, position }) {
+    const body = panel.querySelector(".nu-body");
+    const colors2 = values(
+      a(
+        "options",
+        "#315f46,#6c9540,#afc655,#d79235,#df773b,#ba4838,#d98691,#ac739a,#725e97,#3c7794,#50a4a2,#90bcbb,#ab9264,#805437,#5d594f,#344454"
+      )
+    ).filter((v) => /^#[a-f\d]{6}$/i.test(v));
+    const mark = document.createElement("i");
+    button.prepend(mark);
+    function save(v, fire) {
+      mark.style.background = v || "transparent";
+      display(v);
+      commit(v, fire);
+    }
+    save(colors2.includes(a("value")) ? a("value") : "", false);
+    body.className += " nu-palette";
+    body.innerHTML = colors2.map(
+      (v) => `<button type="button" style="--pigment:${v}" aria-label="${v}" title="${v}">${icon("check")}</button>`
+    ).join("");
+    const swatches = [...body.children];
+    swatches.forEach(
+      (b, i) => b.onclick = () => {
+        close(true);
+        save(colors2[i], true);
+      }
+    );
+    return () => {
+      swatches.forEach(
+        (b, i) => b.setAttribute("aria-pressed", colors2[i] === a("value"))
+      );
+      position();
+      (swatches[colors2.indexOf(a("value"))] || swatches[0])?.focus({
+        preventScroll: true
+      });
+    };
+  }
+
+  // src/extras.js
+  var specimens = ["bud", "marigold", "acorn", "fern", "mushroom", "berry"];
+  function segmented(el, a, $) {
+    const options2 = values(a("options"));
+    if (!options2.length) return;
+    el.setAttribute("role", "radiogroup");
+    el.setAttribute("aria-label", a("label", "\u5206\u6BB5\u9009\u62E9"));
+    el.innerHTML = options2.map(
+      (text, i) => `<button type="button" role="radio">${art(specimens[i % 6])}${esc(text)}</button>`
+    ).join("");
+    const buttons = [...el.children];
+    function choose(index, fire) {
+      buttons.forEach((b, i) => {
+        b.tabIndex = i === index ? 0 : -1;
+        b.setAttribute("aria-checked", i === index);
+      });
+      if (fire) buttons[index].focus({ preventScroll: true });
+      el.update(
+        options2[index],
+        fire && options2[index] !== el.value ? "change" : null
+      );
+    }
+    buttons.forEach((b, i) => {
+      b.onclick = () => choose(i, true);
+      b.onkeydown = (e) => {
+        const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        choose((i + d + buttons.length) % buttons.length, true);
+      };
+    });
+    choose(Math.max(options2.indexOf(a("value")), 0), false);
+  }
+  function pin(el, a, $) {
+    const size = Math.min(8, Math.max(3, Math.floor(+a("length")) || 6));
+    el.innerHTML = `<input inputmode="numeric" autocomplete="one-time-code" aria-label="${esc(a("label", "\u9A8C\u8BC1\u7801"))}" pattern="[0-9]{${size}}" ${el.hasAttribute("required") ? "required" : ""}>` + Array.from(
+      { length: size },
+      () => `<span aria-hidden="true">${art("log")}<b></b></span>`
+    ).join("");
+    const input = $("input"), slots = [...el.querySelectorAll("b")];
+    input.value = el.value;
+    function caret() {
+      const pos = Math.min(size - 1, input.selectionStart);
+      slots.forEach(
+        (b, i) => b.parentElement.classList.toggle(
+          "nu-at",
+          i === pos || i >= pos && i < input.selectionEnd
+        )
+      );
+    }
+    function sync() {
+      const pos = input.value.slice(0, input.selectionStart).replace(/\D/g, "").length;
+      const v = input.value.replace(/\D/g, "").slice(0, size);
+      if (v !== input.value) {
+        input.value = v;
+        input.setSelectionRange(pos, pos);
+      }
+      slots.forEach((b, i) => b.textContent = v[i] || "");
+      el.secret = v;
+      el.formField?.setFormValue(v);
+      el.formField?.setValidity(
+        input.validity.valid ? {} : { customError: true },
+        "\u8BF7\u8F93\u5165 " + size + " \u4F4D\u6570\u5B57",
+        input
+      );
+      caret();
+    }
+    input.oninput = sync;
+    input.onfocus = input.onkeyup = input.onselect = caret;
+    input.onclick = (e) => {
+      const pos = Math.floor(e.offsetX / input.offsetWidth * size);
+      input.setSelectionRange(pos, pos);
+      caret();
+    };
+    sync();
+  }
+  function transfer(el, a, $) {
+    const options2 = values(a("options"));
+    const saved = new Set(values(a("value")));
+    el.innerHTML = `<div role="group" aria-label="\u53EF\u9009"><b>\u53EF\u9009</b></div><section><button type="button" aria-label="\u79FB\u5165">${icon("right")}</button><button type="button" aria-label="\u79FB\u51FA">${icon("left")}</button></section><div role="group" aria-label="\u5DF2\u9009"><b>\u5DF2\u9009</b></div>`;
+    const cols = [el.firstElementChild, el.lastElementChild];
+    const actions = [...el.querySelectorAll("button")];
+    const selected = (col) => [...col.querySelectorAll("input:checked")];
+    const paint = () => actions.forEach((b, i) => b.disabled = !selected(cols[i]).length);
+    options2.forEach((v, i) => {
+      cols[+saved.has(v)].insertAdjacentHTML(
+        "beforeend",
+        `<label><input type="checkbox" value="${esc(v)}">${art(specimens[i % 6])}<span>${esc(v)}</span></label>`
+      );
+    });
+    for (const input of el.querySelectorAll("input")) {
+      input.oninput = (e) => e.stopPropagation();
+      input.onchange = (e) => {
+        e.stopPropagation();
+        paint();
+      };
+    }
+    const update = (event) => el.update(
+      [...cols[1].querySelectorAll("input")].map((node) => node.value).join(","),
+      event
+    );
+    actions.forEach(
+      (b, i) => b.onclick = () => {
+        for (const input of selected(cols[i])) {
+          input.checked = false;
+          cols[1 - i].append(input.parentElement);
+        }
+        paint();
+        update("change");
+        cols[1 - i].querySelector("label:last-child input")?.focus({ preventScroll: true });
+      }
+    );
+    paint();
+    update();
+  }
+  function upload(el, a, $) {
+    const label = a("label", "\u9009\u62E9\u6587\u4EF6");
+    el.innerHTML = `<label>${art("fern")}<input type="file" aria-label="${esc(label)}" accept="${esc(a("accept"))}" ${el.hasAttribute("required") ? "required" : ""}><span></span></label><button type="button" aria-label="\u79FB\u9664\u6587\u4EF6">${icon("x")}</button>`;
+    const input = $("input"), clear = $("button");
+    const update = () => {
+      const file = input.files[0];
+      $("label>span:last-child").textContent = file ? file.name : label;
+      clear.hidden = !file;
+      el.formField?.setFormValue(file || null);
+      el.formField?.setValidity(
+        input.validity.valid ? {} : { valueMissing: true },
+        "\u8BF7\u9009\u62E9\u6587\u4EF6",
+        input
+      );
+    };
+    clear.onclick = () => {
+      input.value = "";
+      update();
+      input.focus();
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    input.oninput = input.onchange = update;
+    update();
+  }
+  function timeline(el, a) {
+    const notes = a("notes").split("|");
+    el.innerHTML = "<ol>" + a("options").split(",").map(
+      (text, i) => `<li>${art(specimens[i % 6])}<b>${esc(text)}</b><span>${esc(notes[i] || "")}</span></li>`
+    ).join("") + "</ol>";
+  }
+  function alertBox(el, a, $) {
+    el.innerHTML = `<div role="status">${art("marigold")}<span>${esc(a("message", "\u8BB0\u5F55\u5DF2\u4FDD\u5B58"))}</span><button type="button" aria-label="\u5173\u95ED">${icon("x")}</button></div><button type="button" hidden>\u91CD\u65B0\u663E\u793A</button>`;
+    const box = $("div"), again = el.lastElementChild;
+    $("div button").onclick = () => {
+      box.hidden = true;
+      again.hidden = false;
+      again.focus();
+      el.dispatchEvent(new CustomEvent("dismiss", { bubbles: true }));
+    };
+    again.onclick = () => {
+      box.hidden = false;
+      again.hidden = true;
+      $("div button").focus();
+    };
+  }
+
+  // src/index.js
   var clamp = (v, lo = 0, hi = 100) => Number.isFinite(v) ? Math.max(lo, Math.min(v, hi)) : lo;
   var animate = (el, frames, options2) => motion() && el.animate(frames, options2);
   var stepButton = (iconName, label) => `<button type="button" class="nu-round" aria-label="${label}">${icon(iconName)}</button>`;
@@ -1381,11 +2351,15 @@
             "duration",
             "confirm",
             "message",
-            "count"
+            "count",
+            "accept",
+            "length",
+            "autocomplete"
           ];
         }
         attributeChangedCallback(key, old, value) {
           if (this.updating || !this.mounted || old === value) return;
+          if (key === "value") this.secret = void 0;
           if (this.syncProgress && (key === "value" || key === "status"))
             this.syncProgress();
           else this.redraw();
@@ -1412,9 +2386,11 @@
         disconnectedCallback() {
           this.cleanup?.();
           this.cleanup = null;
+          this.closePanel = null;
           this.mounted = false;
         }
         formResetCallback() {
+          this.secret = void 0;
           this.updating = true;
           if (this.original.value == null) this.removeAttribute("value");
           else this.setAttribute("value", this.original.value);
@@ -1423,6 +2399,7 @@
           this.redraw();
         }
         formDisabledCallback(disabled) {
+          if (disabled) this.closePanel?.();
           this.inert = disabled;
         }
         redraw() {
@@ -1431,9 +2408,14 @@
           this.connectedCallback();
         }
         get value() {
-          return this.getAttribute("value") ?? "";
+          return this.secret ?? this.getAttribute("value") ?? "";
         }
         set value(v) {
+          if (name === "password" || name === "pin") {
+            this.secret = String(v ?? "");
+            this.redraw();
+            return;
+          }
           this.setAttribute("value", v);
         }
         get checked() {
@@ -1470,16 +2452,16 @@
       else bit.classList.add("nu-light");
       root.append(bit);
       const dx = (i - (count - 1) / 2) * 22 + Math.random() * 14, dy = -35 - Math.random() * 40;
-      const frame = (x, y, rotate, scale, opacity) => ({
+      const frame2 = (x, y, rotate, scale, opacity) => ({
         transform: `translate(${x}px,${y}px) rotate(${rotate}deg) scale(${scale})`,
         opacity
       });
       const fall = bit.animate(
         [
-          frame(dx * 0.2, 0, 0, 0, 0),
-          { ...frame(dx * 0.75, dy, dx * 2, 1, 1), offset: 0.36 },
-          frame(dx, dy + 10, dx * 3, 0.8, 0.9),
-          frame(dx + 10, dy + 55, dx * 4, 0.25, 0)
+          frame2(dx * 0.2, 0, 0, 0, 0),
+          { ...frame2(dx * 0.75, dy, dx * 2, 1, 1), offset: 0.36 },
+          frame2(dx, dy + 10, dx * 3, 0.8, 0.9),
+          frame2(dx + 10, dy + 55, dx * 4, 0.25, 0)
         ],
         {
           duration: 690 + Math.random() * 380,
@@ -1709,43 +2691,20 @@
     requestAnimationFrame(move);
   });
   define("progress", progress);
-  var field = (el, a, $) => {
-    const type = el.localName.slice(2), list = options(a).map((v) => `<option>${esc(v)}</option>`).join("");
-    const label = esc(a("label", a("placeholder", type)));
-    const attrs = `aria-label="${label}" placeholder="${esc(a("placeholder"))}" maxlength="${+a("maxlength", 60)}" ${el.hasAttribute("required") ? "required" : ""}`;
-    const fields = {
-      select: `<select ${attrs}>${list}</select>`,
-      textarea: `<textarea ${attrs} rows="3"></textarea>`,
-      search: `<input type="search" list="${el.uid}" ${attrs}><datalist id="${el.uid}">${list}</datalist>`,
-      date: `<input type="date" ${attrs}>`,
-      input: `<input type="text" ${attrs}>`
-    };
-    const symbol = {
-      select: "acorn",
-      textarea: "bud",
-      date: "marigold",
-      input: "seed",
-      search: "fern"
-    }[type];
-    el.innerHTML = `<div class="nu-field">${art(symbol)}${fields[type]}${type === "select" ? icon("down") : type === "search" ? icon("search") : ""}</div>${type === "textarea" ? "<output></output>" : ""}`;
-    const ctrl = $("input,textarea,select");
-    if (el.hasAttribute("value")) ctrl.value = el.value;
-    const update = () => {
-      el.update(ctrl.value);
-      el.formField?.setValidity(
-        ctrl.validity.valid ? {} : { customError: true },
-        ctrl.validationMessage,
-        ctrl
-      );
-      if (type === "textarea")
-        $("output").textContent = ctrl.value.length + " / " + ctrl.maxLength;
-    };
-    ctrl.oninput = ctrl.onchange = update;
-    update();
-  };
-  ["input", "search", "date", "select", "textarea"].forEach(
-    (name) => define(name, field)
-  );
+  [
+    "input",
+    "select",
+    "date",
+    "textarea",
+    "search",
+    "password",
+    "multi-select",
+    "date-range",
+    "time",
+    "color",
+    "cascader",
+    "menu"
+  ].forEach((name) => define(name, field));
   define("number", (el, a, $) => {
     const min = +a("min", 0), max = +a("max", 8);
     el.innerHTML = `<div class="nu-colony"></div><div class="nu-modify">${stepButton("minus", "\u51CF\u5C11")}<output aria-live="polite"></output>${stepButton("plus", "\u589E\u52A0")}</div>`;
@@ -1774,10 +2733,10 @@
     set(+a("value", 1));
   });
   define("tags", (el, a, $) => {
-    const choices = [...new Set(options(a).filter(Boolean))];
+    const choices2 = [...new Set(options(a).filter(Boolean))];
     let active2 = [
       ...new Set(
-        a("value", a("options")).split(",").map((x) => x.trim()).filter((x) => choices.includes(x))
+        a("value", a("options")).split(",").map((x) => x.trim()).filter((x) => choices2.includes(x))
       )
     ];
     function draw(fire) {
@@ -1790,11 +2749,11 @@
           draw("change");
         }
       );
-      if (active2.length < choices.length) {
+      if (active2.length < choices2.length) {
         el.insertAdjacentHTML("beforeend", stepButton("plus", "\u6DFB\u52A0\u6807\u7B7E"));
         $(".nu-round").onclick = () => {
-          active2.push(choices.find((v) => !active2.includes(v)));
-          active2.sort((a2, b) => choices.indexOf(a2) - choices.indexOf(b));
+          active2.push(choices2.find((v) => !active2.includes(v)));
+          active2.sort((a2, b) => choices2.indexOf(a2) - choices2.indexOf(b));
           draw("change");
         };
       }
@@ -1888,11 +2847,11 @@
     el.innerHTML = stepButton("left", "\u524D\u4E00\u4E2A") + '<figure aria-live="polite"></figure>' + stepButton("right", "\u540E\u4E00\u4E2A");
     const [prev, next] = el.querySelectorAll("button");
     function show(i, dir) {
-      const frame = $("figure");
-      frame.innerHTML = art(images[i % images.length] || "bud") + "<figcaption>" + esc(items[i]) + "</figcaption>";
+      const frame2 = $("figure");
+      frame2.innerHTML = art(images[i % images.length] || "bud") + "<figcaption>" + esc(items[i]) + "</figcaption>";
       if (dir)
         animate(
-          frame,
+          frame2,
           [
             {
               transform: `translateX(${dir * 27}px) rotate(${dir * 6}deg)`,
@@ -1945,14 +2904,8 @@
     select(a("value", options(a)[0]));
   });
   function popover(el, a, $) {
-    const type = el.localName.slice(2);
-    const menu = type === "menu";
-    const label = esc(menu && el.value ? el.value : a("label", "\u6253\u5F00"));
-    el.innerHTML = `<button type="button" class="nu-opener" aria-expanded="false">${art(menu ? "bud" : "mushroom")}${label}${menu ? icon("down") : ""}</button><div class="nu-float" id="${el.uid}" hidden></div>`;
+    el.innerHTML = `<button type="button" class="nu-opener" aria-expanded="false" aria-describedby="${el.uid}">${art("mushroom")}${esc(a("label", "\u6253\u5F00"))}</button><div role="tooltip" class="nu-float" id="${el.uid}" hidden>${el.source}</div>`;
     const opener = $(".nu-opener"), panel = $(".nu-float");
-    panel.innerHTML = menu ? options(a).map((v) => `<button type="button">${esc(v)}</button>`).join("") : el.source;
-    opener.setAttribute(menu ? "aria-controls" : "aria-describedby", el.uid);
-    if (!menu) panel.setAttribute("role", "tooltip");
     function open(flag) {
       panel.hidden = !flag;
       opener.setAttribute("aria-expanded", flag);
@@ -1966,25 +2919,14 @@
           { duration: 180 }
         );
     }
-    if (menu)
-      panel.querySelectorAll("button").forEach(
-        (btn) => btn.onclick = () => {
-          opener.childNodes[1].textContent = btn.textContent;
-          el.update(btn.textContent, "change");
-          open(false);
-          opener.focus();
-        }
-      );
-    else {
-      opener.onpointerenter = (e) => {
-        if (e.pointerType === "mouse") open(true);
-      };
-      opener.onpointerleave = () => open(false);
-      opener.onfocus = () => {
-        if (opener.matches(":focus-visible")) open(true);
-      };
-    }
-    opener.onclick = () => open(menu ? panel.hidden : true);
+    opener.onpointerenter = (e) => {
+      if (e.pointerType === "mouse") open(true);
+    };
+    opener.onpointerleave = () => open(false);
+    opener.onfocus = () => {
+      if (opener.matches(":focus-visible")) open(true);
+    };
+    opener.onclick = () => open(true);
     el.onkeydown = (e) => {
       if (e.key === "Escape") {
         opener.focus();
@@ -2001,7 +2943,7 @@
       document.removeEventListener("focusin", dismiss);
     };
   }
-  ["menu", "tooltip"].forEach((key) => define(key, popover));
+  define("tooltip", popover);
   define("toast", (el, a, $) => {
     el.innerHTML = `<button type="button" class="nu-opener">${art("marigold")}${esc(a("label", "\u663E\u793A\u63D0\u793A"))}</button>`;
     $("button").onclick = () => {
@@ -2062,4 +3004,13 @@
     };
   }
   ["loading", "skeleton"].forEach((name) => define(name, pending));
+  for (const [name, mount] of Object.entries({
+    segmented,
+    pin,
+    transfer,
+    upload,
+    timeline,
+    alert: alertBox
+  }))
+    define(name, mount);
 })();

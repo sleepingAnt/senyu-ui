@@ -1,8 +1,8 @@
 # 森语 UI · Senyu UI
 
-用原生 Web Components 构建的自然主题控件库。30 个自定义元素，32 个交互示例，16 个生境，每个生境有四个季节。运行时无需第三方库、图片资源、字体下载或网络请求。
+用原生 Web Components 构建的自然主题控件库。42 个自定义元素，44 个交互示例，16 个生境，每个生境有四个季节。运行时无需第三方库、图片资源、字体下载或网络请求。
 
-直接打开 [组件图鉴](./index.html) 体验交互。点击每张卡片右上角的展开图标可以复制用法。还可以查看 [表单示例](./example.html)、[生态调研](./docs/research/index.html) 和 [切叶蚁步态图](./docs/research/ant-study.html)。
+直接打开 [组件图鉴](./index.html) 体验交互，或跳到 [表单输入](./index.html#forms)。点击每张卡片右上角的展开图标可以复制用法。还可以查看 [表单示例](./example.html)、[生态调研](./docs/research/index.html) 和 [切叶蚁步态图](./docs/research/ant-study.html)。
 
 ## 接入
 
@@ -44,6 +44,11 @@ console.log(currentHabitat().note)
 | 连续值与步进 | n-slider、n-number | min、max、step（滑块）、value、unit（滑块）。water 开启水黾 |
 | 选项与评分 | n-checkbox、n-radio、n-rate | checked 或 value，单选用 options，评分用 max |
 | 文本与时间 | n-input、n-search、n-select、n-textarea、n-date | placeholder、label、required、maxlength、options，日期值用 YYYY-MM-DD |
+| 多选与层级 | n-multi-select、n-cascader、n-transfer | options、value，多选和穿梭框以逗号分隔选中项，级联用斜线表示层级 |
+| 日期范围与时间 | n-date-range、n-time | 范围用两个逗号分隔的日期，时间值为 HH:mm，step 为分钟间隔 |
+| 密码与验证码 | n-password、n-pin | 密码支持 autocomplete，数字验证码用 length 设置 3 至 8 位 |
+| 选择与文件 | n-color、n-segmented、n-upload | 颜色可用 options 定义六位十六进制色卡，分段选择使用 options，文件选择使用 accept |
+| 时间线与提醒 | n-timeline、n-alert | 时间线使用 options 和 notes，静态提醒使用 message，关闭时触发 dismiss |
 | 页面与路径 | n-pages、n-tabs、n-steps、n-crumb、n-menu | total 或 options。页签、步骤和路径可传 notes，用竖线分隔 |
 | 阅读与列表 | n-scroll、n-tree、n-collapse、n-tags | 滚动与折叠内容作为子节点，树与标签用 options |
 | 任务与展示 | n-progress、n-carousel、n-badge | 进度见下。轮播用 images 设置绘制名称列表，徽标用 count |
@@ -54,6 +59,26 @@ console.log(currentHabitat().note)
 - 使用 `name` 接入表单。读写 `.value`（字符串）或 `.checked`（布尔值）。输入与滑块支持 input，已确认的选择使用 change，对话框和抽屉的确认操作发出 confirm。通过脚本赋值不会模拟用户事件。
 - 表单依赖 ElementInternals。控件使用 Light DOM，样式包含文档级 CSS 变量。建议在项目样式前引入，并检查已有的按钮、输入框与 SVG 全局规则。场景以文档为单位切换。
 - 监听 document 的 `scenechange` 获取 `event.detail.scene` 和 `event.detail.season`。设置 `document.documentElement.dataset.motion = 'off'` 可关闭装饰动效，系统的减少动态效果偏好同样生效。设置 `data-theme="night"` 切换夜间配色。
+
+### 表单、选择和日期
+
+```html
+<form>
+  <n-select name="place" label="观测点" options="林地,湿地" images="acorn,lotus"></n-select>
+  <n-cascader name="plant" label="植物" options="乔木/栎树,乔木/银杏,水生/睡莲"></n-cascader>
+  <n-date name="day" label="观测日期" min="2026-01-01" max="2026-12-31" required></n-date>
+  <n-date-range name="period" label="花期" value="2026-04-12,2026-04-18"></n-date-range>
+  <n-time name="time" value="08:30" step="5"></n-time>
+  <n-button type="submit">记录</n-button>
+</form>
+```
+
+- 选择框、搜索建议和日期面板由库绘制。支持 Popover API 的浏览器会将弹层放到顶层。其他环境回退到固定定位，在有 transform 或裁切的父容器中请检查位置。
+- `images` 为程序绘制的图形名称，按照选项原顺序一一对应。可用 bud、acorn、fern、berry、cherry、lotus、mushroom 等。选项值应唯一，级联配置请使用完整叶节点路径。
+- 单选在未配置 placeholder 时默认选择首项。上下键预览，回车选中，Escape 收起。多选逐次提交，完成按钮收起面板。级联菜单通过左右键进入分支或返回。
+- 日历以周一为首日。方向键按天或周移动，Home 和 End 移至本周首尾，PageUp 和 PageDown 切换月份，同时按 Shift 切换年份。点击标题依次进入月份和年份。日期以本地日历日显示，支持 1000 至 9999 年的有效日期，min 和 max 均含边界。范围在第二次选择后提交，Escape 取消未完成的选择。
+- 日期和时间不接受不符合格式的值。时间的 step 以每小时的零分为起点。验证码和密码输入通过 value 属性访问器或 FormData 读取，用户输入不会写入 HTML 属性。文件控件只选取单个本地文件，用 FormData 获取 File，提交地址和传输逻辑由接入方决定。
+- 组件范围参考 [Element Plus](https://element-plus.org/en-US/component/overview.html) 和 [Ant Design](https://ant.design/components/overview/)，键盘设计参考 WAI-ARIA 的 [组合框](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) 与 [日历示例](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)。
 
 ### 昆虫进度
 
